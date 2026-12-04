@@ -44,9 +44,9 @@ Status reflects where a package sits in its release cycle rather than a judgemen
       <td class="data-name">
         <a href="https://github.com/EpiAware/ComposableRecurrences.jl">ComposableRecurrences.jl</a>
         <a class="data-gh" href="https://github.com/EpiAware/ComposableRecurrences.jl" aria-label="ComposableRecurrences.jl on GitHub"><i class="bi bi-github"></i></a>
-        <span class="status-pill status-experimental">experimental</span>
+        <span class="status-pill status-maturing">maturing</span>
       </td>
-      <td>Fast, differentiable recurrences and causal convolutions, the renewal, autoregressive and delay steps inside a model. The core operators are on the main branch but not yet registered, and native adjoints are in progress.</td>
+      <td>Fast, differentiable recurrences and causal convolutions, the renewal, autoregressive and delay steps inside a model. Registered at v0.2.0, with Mooncake and Enzyme gradient rules.</td>
     </tr>
     <tr data-category="distributions">
       <td class="data-name">
