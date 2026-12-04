@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="EpiAware ecosystem">
+  <title>EpiAware ecosystem</title>
+  <rect width="400" height="400" fill="#0f172a"/>
+  <g transform="translate(200,200) scale(0.98) translate(-200,-220)">
+    <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#94a3b8" stroke-width="9" stroke-linejoin="round"/>
+    <g transform="translate(18,-10)" stroke-linecap="round" fill="none">
+      <path d="M 79,168 L 71,187 M 91,168 L 99,187 M 71,203 L 79,222 M 99,203 L 91,222" stroke="#cbd5e1" stroke-width="4"/>
+      <path d="M 125,195 L 143,195" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="1 8"/>
+      <circle cx="85" cy="160" r="11" stroke="#8b5cf6" stroke-width="5"/>
+      <circle cx="65" cy="195" r="11" stroke="#0ea5e9" stroke-width="5"/>
+      <circle cx="105" cy="195" r="11" stroke="#10b981" stroke-width="5"/>
+      <circle cx="85" cy="230" r="11" stroke="#f43f5e" stroke-width="5"/>
+      <path d="M 152,240 C 170,240 187,130 215,130 C 235,130 250,160 260,185" stroke="#8b5cf6" stroke-width="5" opacity="0.85"/>
+      <path d="M 152,245 C 170,245 187,140 215,140 C 235,140 250,170 260,195" stroke="#0ea5e9" stroke-width="5" opacity="0.85"/>
+      <path d="M 152,235 C 170,235 187,150 215,150 C 235,150 250,175 260,190" stroke="#f43f5e" stroke-width="5" opacity="0.9"/>
+      <path d="M 260,185 C 270,210 280,240 305,230" stroke="#8b5cf6" stroke-width="5" opacity="0.85" stroke-dasharray="1 9"/>
+      <path d="M 260,195 C 270,225 280,250 305,245" stroke="#0ea5e9" stroke-width="5" opacity="0.85" stroke-dasharray="1 9"/>
+      <path d="M 260,190 C 270,215 280,235 305,235" stroke="#f43f5e" stroke-width="5" opacity="0.9" stroke-dasharray="1 9"/>
+    </g>
+    <text x="200" y="318" font-family="system-ui, -apple-system, Helvetica, sans-serif" font-size="52" font-weight="700" fill="#e2e8f0" text-anchor="middle">EpiAware</text>
+    <text x="200" y="350" font-family="system-ui, -apple-system, Helvetica, sans-serif" font-size="19" font-weight="600" fill="#94a3b8" text-anchor="middle" letter-spacing="5">ECOSYSTEM</text>
+  </g>
+</svg>
