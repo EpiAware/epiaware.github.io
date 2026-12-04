@@ -8,7 +8,7 @@ website:
   site-url: https://epiaware.github.io
   repo-url: https://github.com/EpiAware/epiaware.github.io
   repo-actions: [edit, issue]
-  favicon: assets/img/favicon.svg
+  favicon: assets/img/logo.svg
   open-graph: true
   twitter-card: true
   # Navbar and footer are not configured here: the shared partials in
