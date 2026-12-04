@@ -106,8 +106,8 @@ y ≈ hcat(y1, y2)
 
 :::
 
-The example uses [ComposableRecurrences.jl](https://github.com/EpiAware/ComposableRecurrences.jl) v0.2.0, which is about to be released.
-Until v0.2.0 is registered, install the package from its main branch to run it.
+The example uses [ComposableRecurrences.jl](https://github.com/EpiAware/ComposableRecurrences.jl) v0.2.0.
+Install it with `Pkg.add("ComposableRecurrences")`.
 
 ## The approach
 
@@ -173,7 +173,7 @@ Every call runs under ForwardDiff, ReverseDiff, Mooncake, Enzyme and Reactant.
 The Mooncake and Enzyme extensions add a reverse rule for each operator, with no AD declarations from the user.
 A modifier written as a pure `step` takes the rule too.
 `NoAdjoint(op)` turns a rule off, so its gain can be timed, and `test_adjoint` checks a rule against plain AD.
-The [performance page](https://composablerecurrences.epiaware.org/stable/performance/) compares the operators and their gradients with hand-written loops.
+The [performance page](https://composablerecurrences.epiaware.org/stable/performance/index) compares the operators and their gradients with hand-written loops.
 
 ### Executors and GPUs
 
@@ -265,8 +265,8 @@ Moving them onto one set of operators gives one forward kernel and one adjoint t
 ## Status
 
 This approach is under development.
-ComposableRecurrences.jl v0.1.0 was registered in October 2026, and v0.2.0 is about to be released.
-v0.2.0 needs Julia 1.12 or later, and it also supports Julia 1.13.
+ComposableRecurrences.jl v0.2.0 is the current registered release.
+It needs Julia 1.12 or later, and it also supports Julia 1.13.
 It holds `Recurrence`, `Convolution`, the `TimeVarying`, `PerStratum` and `Pairwise` wrappers, parameters, computed kernels, and the `Depletion`, `Redistribute`, `Allocate` and `Transform` modifiers.
 It also holds the Mooncake and Enzyme rules, the executors, and an FFT method for long convolution kernels.
 The test suite differentiates the operators with ForwardDiff, ReverseDiff, Mooncake, Enzyme and Reactant.
@@ -275,7 +275,7 @@ Use-case tests check them against copies of the ComposableTuringIDModels and oth
 v0.2.0 renames or removes parts of v0.1.
 `Add` and `Clamp` become `Transform`, `with_state` becomes `record = Resume()`, and `seeded` becomes `include_history = true`.
 `Depletion` takes its starting pools through `pools`, and its heterogeneity exponent through its form, as in `Hazard(α)`.
-The [release notes](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1037) list every change.
+The [release notes](https://github.com/EpiAware/ComposableRecurrences.jl/releases/tag/v0.2.0) list every change.
 The port of ComposableTuringIDModels onto the operators follows the release.
 
 ## Where next
