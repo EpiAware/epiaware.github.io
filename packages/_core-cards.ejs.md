@@ -6,11 +6,6 @@ const packages = items.filter((item) => item.core === true);
 const data = new Map(items
   .filter((item) => item["release-package"] !== undefined)
   .map((item) => [item["release-package"], item]));
-const esc = (text) => String(text).replace(/[&<>"]/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const day = (date) => new Intl.DateTimeFormat("en-GB", {
-  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
-}).format(new Date(date));
 %>
 
 ```{=html}
@@ -25,7 +20,7 @@ const day = (date) => new Intl.DateTimeFormat("en-GB", {
     <p><%= pkg.summary ?? pkg.description %></p>
     <div class="package-card-meta">
       <% if (info.status) { %><span class="status-pill status-<%= info.status %>"><%= info.status %></span><% } %>
-      <% if (r) { %><a href="<%= esc(r.url) %>"><%= esc(r.version) %></a><% if (r.date) { %> <time datetime="<%= r.date %>"><%= day(r.date) %></time><% } %><% } else if (info.registered) { %>v<%= esc(info.registered) %><% } %>
+      <% if (r) { %><a href="<%= r.url %>"><%= r.version %></a><% if (r.date) { %> <time datetime="<%= r.date %>"><%= r.display_date %></time><% } %><% } else if (info.registered) { %>v<%= info.registered %><% } %>
     </div>
   </div>
 <% } %>

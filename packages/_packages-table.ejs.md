@@ -6,24 +6,20 @@ const packages = items.filter((item) => item.category !== undefined);
 const data = new Map(items
   .filter((item) => item["release-package"] !== undefined)
   .map((item) => [item["release-package"], item]));
-const esc = (text) => String(text).replace(/[&<>"]/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const day = (date) => new Intl.DateTimeFormat("en-GB", {
-  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
-}).format(new Date(date));
+// Release fields are already HTML-escaped by fetch-releases.ts.
 const releaseLine = (info) => {
   const r = info.release;
   if (r) {
-    const label = r.source === "tag" ? "Latest tag" : "Latest release";
     const when = r.date
-      ? ` <time datetime="${r.date}">${day(r.date)}</time>` : "";
-    return `${label}: <a href="${esc(r.url)}">${esc(r.version)}</a>${when}`;
+      ? ` <time datetime="${r.date}">${r.display_date}</time>` : "";
+    return `${r.label}: <a href="${r.url}">${r.version}</a>${when}`;
   }
-  if (info.registered) return `Registered version: v${esc(info.registered)}`;
+  if (info.registered) return `Registered version: v${info.registered}`;
   if (info.checked) return "No release yet";
   return "";
 };
-const checked = [...data.values()].map((d) => d.checked).filter(Boolean).sort();
+const checked = [...data.values()].filter((d) => d.checked)
+  .sort((a, b) => a.checked.localeCompare(b.checked));
 const categories = [...new Set(packages.map((pkg) => pkg.category))];
 const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 %>
@@ -77,6 +73,6 @@ const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 <p class="filter-empty" hidden>No packages match that search.</p>
 </div>
 <% if (checked.length) { %>
-<p class="package-checked">Release details from GitHub and the General registry, checked <time datetime="<%= checked[0] %>"><%= day(checked[0]) %></time>.</p>
+<p class="package-checked">Release details from GitHub and the General registry, checked <time datetime="<%= checked[0].checked %>"><%= checked[0].checked_display %></time>.</p>
 <% } %>
 ```

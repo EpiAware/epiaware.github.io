@@ -1,27 +1,17 @@
-// Fill in package release data for the site at build time.
-//
-// Runs as a Quarto pre-render script (see _quarto.yml) with Quarto's own
-// Deno, so the build needs nothing beyond Quarto.
-//
-// It reads packages/packages.yml and writes packages/releases.yml, which the
-// packages page and the homepage cards read alongside packages.yml. For each
-// package it records:
-//   - the latest registered version in the General registry, from which the
-//     status pill is derived (unregistered: experimental, 0.x: maturing,
-//     1.0 and later: stable);
-//   - the latest GitHub release, falling back to the highest version tag;
-//   - a copy of the package logo in packages/logos/;
-//   - an RSS feed of its GitHub releases in packages/feeds/, plus the
-//     combined feed packages/releases.xml.
-//
-// It only contacts GitHub when EPIAWARE_REFRESH_PACKAGES=1 or when running in
-// GitHub Actions, so local renders are offline and leave the tree unchanged.
-// When a request fails it keeps the last known values for that package, and
-// it never exits with an error, so the site still builds without the API.
+// Quarto pre-render script: fills in package status, releases, logos and
+// feeds for packages/, writing packages/releases.yml beside packages.yml.
+// It only contacts GitHub in GitHub Actions or with
+// EPIAWARE_REFRESH_PACKAGES=1, and never fails the build (see README.md).
 
-// Parsers come from Quarto's standard library map. They are imported inside
-// main() so that, if they cannot be loaded, the build still goes ahead with
-// the saved snapshot.
+import {
+  displayDate,
+  esc,
+  highestTag,
+  latestLive,
+  statusOf,
+} from "./release-utils.ts";
+
+// Imported in main() so a failed import falls back to the snapshot.
 let parseYaml: (text: string) => unknown;
 let parseToml: (text: string) => Record<string, unknown>;
 
@@ -38,22 +28,26 @@ interface Package {
   logo?: string;
 }
 
+// label, display_date, version and url are HTML-escaped for the templates.
 interface Release {
   version: string;
   date: string | null;
+  display_date: string | null;
   url: string;
   source: "release" | "tag";
+  label: string;
 }
 
 interface Entry {
   "release-package": string;
   repo: string;
   registered: string | null;
-  status: "experimental" | "maturing" | "stable" | null;
+  status: ReturnType<typeof statusOf> | null;
   release: Release | null;
   logo: string | null;
   feed: string | null;
   checked: string | null;
+  checked_display: string | null;
 }
 
 interface FeedItem {
@@ -66,8 +60,10 @@ interface FeedItem {
   tag?: string;
 }
 
-// A failed request, as opposed to a definite "not found".
-class FetchError extends Error {}
+// GitHub is out of reach or rate limiting us: stop asking for every package.
+class NetworkError extends Error {}
+// Any other failed request: give up on this package only.
+class HttpError extends Error {}
 
 const token = Deno.env.get("GITHUB_TOKEN") ?? Deno.env.get("GH_TOKEN");
 const refresh = Deno.env.get("EPIAWARE_REFRESH_PACKAGES") === "1" ||
@@ -89,7 +85,7 @@ async function get(url: string, accept?: string): Promise<Response | null> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (err) {
-    throw new FetchError(`${url}: ${err}`);
+    throw new NetworkError(`${url}: ${err}`);
   }
   if (res.status === 404) {
     await res.body?.cancel();
@@ -97,7 +93,10 @@ async function get(url: string, accept?: string): Promise<Response | null> {
   }
   if (!res.ok) {
     await res.body?.cancel();
-    throw new FetchError(`${url}: HTTP ${res.status}`);
+    const Err = res.status === 403 || res.status === 429
+      ? NetworkError
+      : HttpError;
+    throw new Err(`${url}: HTTP ${res.status}`);
   }
   return res;
 }
@@ -107,13 +106,6 @@ async function getJson(url: string, accept?: string) {
   return res ? await res.json() : null;
 }
 
-type Semver = [number, number, number];
-const semver = (v: string): Semver | null => {
-  const m = v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
-};
-const cmp = (a: Semver, b: Semver) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-
 // Latest non-yanked version of a package in the General registry, or null if
 // the package is not registered.
 async function registeredVersion(name: string): Promise<string | null> {
@@ -122,22 +114,10 @@ async function registeredVersion(name: string): Promise<string | null> {
     `HEAD/${bare[0].toUpperCase()}/${bare}/Versions.toml`;
   const res = await get(url);
   if (!res) return null;
-  const versions = parseToml(await res.text()) as Record<
-    string,
-    { yanked?: boolean }
-  >;
-  const live = Object.entries(versions)
-    .filter(([, info]) => !info.yanked)
-    .map(([v]) => [v, semver(v)] as const)
-    .filter((x): x is readonly [string, Semver] => x[1] !== null)
-    .sort((a, b) => cmp(b[1], a[1]));
-  return live.length ? live[0][0] : null;
+  return latestLive(
+    parseToml(await res.text()) as Record<string, { yanked?: boolean }>,
+  );
 }
-
-const statusOf = (registered: string | null): Entry["status"] => {
-  if (registered === null) return "experimental";
-  return (semver(registered)?.[0] ?? 0) >= 1 ? "stable" : "maturing";
-};
 
 // Published, non-prerelease GitHub releases, newest first.
 async function releases(repo: string): Promise<FeedItem[]> {
@@ -160,26 +140,41 @@ async function releases(repo: string): Promise<FeedItem[]> {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+function release(
+  version: string,
+  date: string | null,
+  url: string,
+  source: Release["source"],
+): Release {
+  return {
+    version: esc(version),
+    date,
+    display_date: date ? displayDate(date) : null,
+    url: esc(url),
+    source,
+    label: source === "tag" ? "Latest tag" : "Latest release",
+  };
+}
+
 // Highest vX.Y.Z tag, for packages without GitHub releases.
 async function latestTag(repo: string): Promise<Release | null> {
   const tags = await getJson(
     `https://api.github.com/repos/${repo}/tags?per_page=100`,
   );
   if (!tags) return null;
-  const best = (tags as Array<{ name: string; commit: { sha: string } }>)
-    .map((t) => ({ ...t, v: semver(t.name) }))
-    .filter((t) => t.v !== null)
-    .sort((a, b) => cmp(b.v!, a.v!))[0];
+  const best = highestTag(
+    tags as Array<{ name: string; commit: { sha: string } }>,
+  );
   if (!best) return null;
   const commit = await getJson(
     `https://api.github.com/repos/${repo}/commits/${best.commit.sha}`,
   );
-  return {
-    version: best.name,
-    date: commit?.commit?.committer?.date?.slice(0, 10) ?? null,
-    url: `https://github.com/${repo}/tree/${best.name}`,
-    source: "tag",
-  };
+  return release(
+    best.name,
+    commit?.commit?.committer?.date?.slice(0, 10) ?? null,
+    `https://github.com/${repo}/tree/${best.name}`,
+    "tag",
+  );
 }
 
 async function logo(pkg: Package): Promise<string | null> {
@@ -198,10 +193,6 @@ async function logo(pkg: Package): Promise<string | null> {
 }
 
 // RSS ----------------------------------------------------------------------
-
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 function rss(
   title: string,
@@ -239,12 +230,25 @@ ${built}${body}</channel>
 
 // Main ---------------------------------------------------------------------
 
-async function readSnapshot(): Promise<Map<string, Entry>> {
+// The last known values, or null if the snapshot exists but cannot be read,
+// in which case it is left alone rather than overwritten with empty entries.
+async function readSnapshot(): Promise<Map<string, Entry> | null> {
+  let text: string;
   try {
-    const data = parseYaml(await Deno.readTextFile(SNAPSHOT)) as Entry[];
+    text = await Deno.readTextFile(SNAPSHOT);
+  } catch (err) {
+    if (err instanceof Deno.errors.NotFound) return new Map();
+    throw err;
+  }
+  try {
+    const data = parseYaml(text) as Entry[];
     return new Map((data ?? []).map((e) => [e["release-package"], e]));
-  } catch {
-    return new Map();
+  } catch (err) {
+    console.warn(
+      `  ${SNAPSHOT} could not be read, so it will not be rewritten: ` +
+        (err as Error).message,
+    );
+    return null;
   }
 }
 
@@ -254,13 +258,12 @@ async function main() {
   const packages = parseYaml(
     await Deno.readTextFile(`${DIR}/packages.yml`),
   ) as Package[];
-  const previous = await readSnapshot();
+  const snapshot = await readSnapshot();
+  const previous = snapshot ?? new Map<string, Entry>();
   const entries: Entry[] = [];
   const allItems: FeedItem[] = [];
   let complete = true;
   let fresh = 0;
-  // After a failed request, stop asking: if GitHub is down or out of reach,
-  // every package would wait for the same timeout.
   let reachable = refresh;
 
   for (const pkg of packages) {
@@ -273,6 +276,7 @@ async function main() {
       logo: null,
       feed: null,
       checked: null,
+      checked_display: null,
     };
     if (!reachable) {
       complete = false;
@@ -284,13 +288,13 @@ async function main() {
       const items = await releases(pkg.repo);
       items.forEach((i) => (i.pkg = pkg.name));
       const latest = items[0];
-      const release: Release | null = latest
-        ? {
-          version: latest.tag ?? latest.title,
-          date: latest.date.slice(0, 10),
-          url: latest.url,
-          source: "release",
-        }
+      const newest: Release | null = latest
+        ? release(
+          latest.tag ?? latest.title,
+          latest.date.slice(0, 10),
+          latest.url,
+          "release",
+        )
         : await latestTag(pkg.repo);
       const feed = `feeds/${slug(pkg.name)}.xml`;
       await Deno.mkdir(`${DIR}/feeds`, { recursive: true });
@@ -309,18 +313,19 @@ async function main() {
         repo: pkg.repo,
         registered,
         status: statusOf(registered),
-        release,
+        release: newest,
         logo: await logo(pkg).catch((err) => {
           console.warn(`  logo for ${pkg.name} kept: ${err.message}`);
           return base.logo;
         }),
         feed,
         checked: today(),
+        checked_display: displayDate(today()),
       });
       fresh++;
     } catch (err) {
       complete = false;
-      if (err instanceof FetchError) reachable = false;
+      if (err instanceof NetworkError) reachable = false;
       console.warn(
         `  could not refresh ${pkg.name}: ${(err as Error).message}`,
       );
@@ -346,7 +351,7 @@ async function main() {
   // JSON is valid YAML, and Quarto listings read .yml files.
   const text = JSON.stringify(entries, null, 2) + "\n";
   const old = await Deno.readTextFile(SNAPSHOT).catch(() => "");
-  if (text !== old) await Deno.writeTextFile(SNAPSHOT, text);
+  if (snapshot && text !== old) await Deno.writeTextFile(SNAPSHOT, text);
   console.log(
     refresh
       ? `Package releases: refreshed ${fresh} of ${entries.length}` +
