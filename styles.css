@@ -503,6 +503,21 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .package-card-meta {
   opacity: 0.8;
 }
+.built-on-by {
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+.language-pill {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: middle;
+  border: 1px solid var(--bs-border-color, #e6ebf0);
+}
 .package-checked {
   margin-top: 0.75rem;
   font-size: 0.85rem;

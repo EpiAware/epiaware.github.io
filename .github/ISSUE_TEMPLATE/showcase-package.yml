@@ -1,11 +1,11 @@
 name: Showcase a package
-description: Ask for a package built outside EpiAware to be listed under related tools on the packages page.
+description: Ask for a package built outside EpiAware to be listed on the packages page, under Built on EpiAware or Related tools.
 title: "Showcase: "
 body:
   - type: markdown
     attributes:
       value: |
-        We list tools from outside EpiAware that work towards composable infectious disease modelling.
+        We list packages from outside EpiAware that use EpiAware packages, and related tools that work towards composable infectious disease modelling.
         This opens a public issue so we can talk it through.
   - type: input
     id: package
@@ -23,6 +23,19 @@ body:
     id: docs
     attributes:
       label: Documentation URL
+  - type: input
+    id: developer
+    attributes:
+      label: Who develops it?
+      description: An organisation or a person.
+  - type: textarea
+    id: uses
+    attributes:
+      label: Which EpiAware packages does it use?
+      description: Say for each whether it is a dependency or something it supports or documents without depending on it. Leave blank for a related tool that does not use them.
+      placeholder: |
+        CensoredDistributions.jl (dependency)
+        ConvolvedDistributions.jl (extension)
   - type: textarea
     id: summary
     attributes:

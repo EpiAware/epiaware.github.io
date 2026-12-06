@@ -4,12 +4,18 @@ description: "The EpiAware ecosystem. Small, composable packages that combine in
 toc: false
 page-layout: full
 listing:
-  id: packages-table
-  contents: [packages.yml, releases.yml]
-  template: _packages-table.ejs.md
-  sort: false
-  sort-ui: false
-  filter-ui: false
+  - id: packages-table
+    contents: [packages.yml, releases.yml, built-on.yml]
+    template: _packages-table.ejs.md
+    sort: false
+    sort-ui: false
+    filter-ui: false
+  - id: built-on-table
+    contents: [packages.yml, built-on.yml]
+    template: _built-on.ejs.md
+    sort: false
+    sort-ui: false
+    filter-ui: false
 include-in-header:
   text: |
     <link rel="alternate" type="application/rss+xml" title="EpiAware package releases" href="releases.xml">
@@ -29,11 +35,23 @@ Status and releases are read from GitHub and the General registry each time the 
 Follow new releases with the [feed for all packages](releases.xml){.package-feed-link}, or the RSS link on any package.
 Want a package listed here?
 [Ask us to showcase it](https://github.com/EpiAware/epiaware.github.io/issues/new?template=showcase-package.yml), or [propose bringing it into EpiAware](https://github.com/EpiAware/epiaware.github.io/issues/new?template=bring-package.yml).
+Packages that use EpiAware are listed under [Built on EpiAware](#built-on-epiaware).
 
 ::: {#packages-table}
 :::
 
 {{< include ../_includes/filter-table.qmd >}}
+
+## Built on EpiAware {#built-on-epiaware}
+
+Packages developed outside EpiAware that use its packages.
+"Builds on" means it depends on that package.
+"Works with" means it supports or documents it without depending on it.
+Built something with EpiAware?
+[Ask us to list it](https://github.com/EpiAware/epiaware.github.io/issues/new?template=showcase-package.yml).
+
+::: {#built-on-table}
+:::
 
 ## Related tools {#related-tools}
 
@@ -45,7 +63,6 @@ them and aim to work well alongside them.
 | Tool | What it does |
 |---|---|
 | [gemlib](https://gem-epidemics.gitlab.io/gemlib/) | Building blocks for assembling epidemic models and fitting them, in Python. It puts particular weight on composable inference, through JAX, TensorFlow Probability, and specialised samplers. That matters to us too, though our first concern is composing the model itself and supporting the workflow around it. |
-| [EpiBranch.jl](https://epiforecasts.io/EpiBranch.jl/dev/) ([source](https://github.com/epiforecasts/EpiBranch.jl)) | Branching process models for infectious disease epidemiology. |
 | [DDSALineLists.jl](https://github.com/epirecipes/DDSALineLists.jl) | Synthetic epidemic line lists from a discrete-time dynamic survival analysis generative model. |
 | [CategoricalOutbreaks.jl](https://github.com/epirecipes/CategoricalOutbreaks.jl) | Categorical outbreak line-list representations and aggregation, built with Catlab. |
 

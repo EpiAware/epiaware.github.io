@@ -20,6 +20,15 @@ const releaseLine = (info) => {
 };
 const checked = [...data.values()].filter((d) => d.checked)
   .sort((a, b) => a.checked.localeCompare(b.checked));
+// Packages from built-on.yml that use each EpiAware package.
+const usedBy = new Map();
+for (const ext of items.filter((item) => item["part-of"] !== undefined)) {
+  for (const name of [...(ext["builds-on"] ?? []), ...(ext["works-with"] ?? [])]) {
+    if (!usedBy.has(name)) usedBy.set(name, []);
+    usedBy.get(name).push(ext.name);
+  }
+}
+const extSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const categories = [...new Set(packages.map((pkg) => pkg.category))];
 const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 %>
@@ -63,6 +72,7 @@ const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
             <% if (info.feed) { %><a href="<%= info.feed %>" aria-label="<%= pkg.name %> release feed">RSS</a><% } %>
           </span>
           <% if (line) { %><span class="package-release"><%= line %></span><% } %>
+          <% if (usedBy.has(pkg.name)) { %><span class="package-release">Used by <%= usedBy.get(pkg.name).map((name) => `<a href="#built-on-${extSlug(name)}">${name}</a>`).join(", ") %></span><% } %>
         </div>
       </td>
     </tr>
