@@ -1,0 +1,32 @@
+name: Showcase a package
+description: Ask for a package built outside EpiAware to be listed under related tools on the packages page.
+title: "Showcase: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We list tools from outside EpiAware that work towards composable infectious disease modelling.
+        This opens a public issue so we can talk it through.
+  - type: input
+    id: package
+    attributes:
+      label: Package name
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Repository URL
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Documentation URL
+  - type: textarea
+    id: summary
+    attributes:
+      label: What does it do?
+      description: One or two sentences we could use on the site, and how it relates to EpiAware packages.
+    validations:
+      required: true

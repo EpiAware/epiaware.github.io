@@ -1,0 +1,35 @@
+name: Bring a package into EpiAware
+description: Propose moving a package into the EpiAware organisation.
+title: "Bring into EpiAware: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        EpiAware packages share tooling, review and release practice.
+        This opens a public issue to discuss whether the package fits and how a move would work.
+  - type: input
+    id: package
+    attributes:
+      label: Package name
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Repository URL
+    validations:
+      required: true
+  - type: textarea
+    id: maintainers
+    attributes:
+      label: Maintainers
+      description: GitHub handles of the current maintainers, and whether they agree with this proposal.
+    validations:
+      required: true
+  - type: textarea
+    id: fit
+    attributes:
+      label: How does it fit?
+      description: What it does, which EpiAware packages it works with, and a suggested category (modelling, distributions or infrastructure).
+    validations:
+      required: true

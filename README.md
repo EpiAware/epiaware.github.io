@@ -23,16 +23,33 @@ Pushes to `main` deploy it to GitHub Pages.
 
 ## Adding a package
 
-Add a row to the table in `packages/index.qmd`: package name linking to its
-documentation, a GitHub icon linking to its source, a status pill, a
-`data-category` (`modelling`, `distributions`, or `infrastructure`) so it
-picks up the category filter, and a one-sentence description. Open a pull
-request.
+Add an entry to `packages/packages.yml` with the package name, repository,
+documentation URL, category (`modelling`, `distributions`, or
+`infrastructure`) and a one-sentence description, then open a pull request.
+Set `core: true` and a short `summary` to show it on the homepage too.
+The packages page and the homepage cards are both rendered from this file.
+
+Status, latest release, logo and release feed are filled in at build time by
+`packages/fetch-releases.ts`, a Quarto pre-render script.
+Status comes from the General registry: unregistered packages are
+experimental, `0.x` releases are maturing, and `1.0` and later are stable.
+The script contacts GitHub only in GitHub Actions or when
+`EPIAWARE_REFRESH_PACKAGES=1` is set, and keeps the last known values in
+`packages/releases.yml`, `packages/logos/` and `packages/feeds/`.
+If GitHub cannot be reached the build uses those, so it never fails on them.
+To refresh the snapshot locally:
+
+```bash
+EPIAWARE_REFRESH_PACKAGES=1 GITHUB_TOKEN=$(gh auth token) quarto render
+```
+
+The publish workflow also runs daily, so new releases appear without a commit.
 
 ## Structure
 
 - `index.qmd` — home
-- `packages/index.qmd` — the ecosystem inventory (one filterable table)
+- `packages/` — the ecosystem inventory: `packages.yml` (package details),
+  `index.qmd` (the filterable table) and the release data, logos and feeds
 - `approaches/` — the modelling approaches (composed distributions, composable
   Turing models, composable recurrences) and their shared overview
 - `tutorials/index.qmd` — a filterable listing of runnable tutorials, each
