@@ -1,0 +1,68 @@
+# Packages built outside EpiAware that use EpiAware packages.
+# The packages page lists them under "Built on EpiAware", and each EpiAware
+# package row shows them as "Used by".
+#
+# Fields
+#   name         Package name.
+#   repo         GitHub repository as owner/name.
+#   docs         Optional documentation URL. Defaults to the repository.
+#   language     Julia or R.
+#   part-of      Who develops it: an organisation or a person.
+#   builds-on    EpiAware packages it depends on, as named in packages.yml.
+#   works-with   EpiAware packages it supports or documents without
+#                depending on them (weak dependencies, tests, tutorials).
+#   description  One or two sentences.
+#
+# The render fails if builds-on or works-with names a package that is not
+# in packages.yml.
+- name: EpiSewer.jl
+  repo: seabbs/EpiSewer.jl
+  docs: https://samabbott.co.uk/EpiSewer.jl/dev/
+  language: Julia
+  part-of: Sam Abbott
+  builds-on:
+    - ComposableTuringIDModels.jl
+    - EpiAwareADTools.jl
+    - ReparameterisedDistributions.jl
+  description: A Julia port of the EpiSewer wastewater model by Lison et al. It estimates transmission from wastewater concentrations, optionally with case counts, and every modelling choice is a swappable component.
+- name: composableIDModelR
+  repo: sbfnk/composableIDModelR
+  docs: https://sbfnk.github.io/composableIDModelR/
+  language: R
+  part-of: Sebastian Funk
+  builds-on:
+    - ComposableTuringIDModels.jl
+  description: An R interface to ComposableTuringIDModels.jl. Build a model in R from latent process, infection and observation components, and Julia simulates and fits it.
+- name: EpiNow2.jl
+  repo: sbfnk/EpiNow2.jl
+  language: Julia
+  part-of: Sebastian Funk
+  builds-on:
+    - CensoredDistributions.jl
+  description: A Julia implementation of the EpiNow2 methodology for real-time Rt estimation, keeping the R package's interface and fitting with Turing.jl.
+- name: EpiBranch.jl
+  repo: epiforecasts/EpiBranch.jl
+  docs: https://epiforecasts.io/EpiBranch.jl/dev/
+  language: Julia
+  part-of: epiforecasts
+  builds-on:
+    - CensoredDistributions.jl
+  works-with:
+    - ConvolvedDistributions.jl
+  description: Branching process models for infectious disease epidemiology.
+- name: NoLimits.jl
+  repo: manuhuth/NoLimits.jl
+  docs: https://manuhuth.github.io/NoLimits.jl/
+  language: Julia
+  part-of: Manuel Huth
+  works-with:
+    - CensoredDistributions.jl
+  description: Nonlinear mixed-effects models for longitudinal data, fitted with frequentist or Bayesian estimation. Its tutorials use CensoredDistributions.jl for interval-censored outcomes.
+- name: DistributionHazards.jl
+  repo: sbfnk/DistributionHazards.jl
+  docs: https://sbfnk.github.io/DistributionHazards.jl/dev/
+  language: Julia
+  part-of: Sebastian Funk
+  works-with:
+    - CensoredDistributions.jl
+  description: Hazard, cumulative hazard and survival functions for any Distributions.jl distribution, including censored ones.
