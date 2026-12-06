@@ -11,6 +11,10 @@ listing:
     max-items: 3
     sort: "date desc"
     fields: [date, title, description]
+  - id: core-packages
+    contents: [packages/packages.yml, packages/releases.yml]
+    template: packages/_core-cards.ejs.md
+    sort: false
 ---
 
 :::::: {.side-space}
@@ -211,37 +215,8 @@ logpdf(tree, case)
 
 ::::
 
-::::: {.core-packages-grid .section-end-space}
-
-::: {.package-card .box #core-card}
-
-##### [ComposableTuringIDModels.jl <i class="bi bi-box-arrow-up-right" style="font-size: 0.4em;"></i>](https://composableturingidmodels.epiaware.org/dev/){.panel-title}
-<p>Assemble infectious disease models from interchangeable parts as a single Turing model.</p>
-
+::: {#core-packages}
 :::
-
-::: {.package-card .box #core-card}
-
-##### [CensoredDistributions.jl <i class="bi bi-box-arrow-up-right" style="font-size: 0.4em;"></i>](https://censoreddistributions.epiaware.org/){.panel-title}
-<p>Handle the censoring and truncation biases common in epidemiological delay data.</p>
-
-:::
-
-::: {.package-card .box #core-card}
-
-##### [ComposedDistributions.jl <i class="bi bi-box-arrow-up-right" style="font-size: 0.4em;"></i>](https://composeddistributions.epiaware.org/dev/){.panel-title}
-<p>A grammar for composing distributions into event trees.</p>
-
-:::
-
-::: {.package-card .box #core-card}
-
-##### [ModifiedDistributions.jl <i class="bi bi-box-arrow-up-right" style="font-size: 0.4em;"></i>](https://modifieddistributions.epiaware.org/dev/){.panel-title}
-<p>Rescale, weight, or modify distributions, keeping the full distribution interface.</p>
-
-:::
-
-:::::
 
 ::: {.mobile-only-button-container}
 ```{=html}

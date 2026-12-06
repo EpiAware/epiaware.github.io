@@ -472,6 +472,61 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   margin-left: 0.45rem;
   vertical-align: middle;
 }
+/* Package metadata (packages table and homepage cards) */
+.package-logo {
+  display: inline-block;
+  width: 2.4rem;
+  height: 1.8rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+.package-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.package-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+.package-links a + a::before {
+  content: "·";
+  margin: 0 0.4rem;
+  opacity: 0.6;
+  display: inline-block;
+}
+.package-release,
+.package-checked,
+.package-card-meta {
+  opacity: 0.8;
+}
+.package-checked {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+.package-card {
+  display: flex;
+  flex-direction: column;
+}
+.package-card h5 { margin-top: 0; }
+.package-card-logo {
+  width: 3.2rem;
+  height: 2.4rem;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+.package-card-meta {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: 0.82rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
 .filter-empty {
   margin-top: 1rem;
   opacity: 0.7;

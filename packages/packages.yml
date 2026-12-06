@@ -1,0 +1,80 @@
+# The EpiAware packages: the one place to edit package details.
+# Both the packages page and the homepage cards are rendered from this file.
+#
+# Fields
+#   name         Package name, as registered (with .jl).
+#   repo         GitHub repository as owner/name.
+#   docs         Documentation URL. The package name links here.
+#   category     modelling, distributions or infrastructure (the page filters).
+#   description  One or two sentences for the packages page. HTML is allowed.
+#   core         true to show a card in the homepage "Core Packages" section.
+#   summary      Shorter text for the homepage card (core packages only).
+#   logo         Optional path to the logo within the repository.
+#                Defaults to docs/src/assets/logo.svg.
+#
+# Do not write status, version or release dates here.
+# packages/fetch-releases.ts fills them in from GitHub and the General
+# registry at build time and keeps the last known values in releases.yml.
+- name: ComposableTuringIDModels.jl
+  repo: EpiAware/ComposableTuringIDModels.jl
+  docs: https://composableturingidmodels.epiaware.org/dev/
+  category: modelling
+  core: true
+  summary: Assemble infectious disease models from interchangeable parts as a single Turing model.
+  description: Assemble infectious disease models from interchangeable infection and observation parts as a single Turing model. The package that ties the ecosystem together.
+- name: ComposableRecurrences.jl
+  repo: EpiAware/ComposableRecurrences.jl
+  docs: https://github.com/EpiAware/ComposableRecurrences.jl
+  category: modelling
+  description: Fast, differentiable recurrences and causal convolutions, the renewal, autoregressive and delay steps inside a model. Registered at v0.2.0, with Mooncake and Enzyme gradient rules.
+- name: CensoredDistributions.jl
+  repo: EpiAware/CensoredDistributions.jl
+  docs: https://censoreddistributions.epiaware.org/
+  category: distributions
+  core: true
+  summary: Handle the censoring and truncation biases common in epidemiological delay data.
+  description: Handle the interval censoring and truncation biases common in epidemiological delay data, wrapping any Distributions.jl distribution, and convolve series of censored delays with <code>convolve_series</code>.
+- name: ComposedDistributions.jl
+  repo: EpiAware/ComposedDistributions.jl
+  docs: https://composeddistributions.epiaware.org/dev/
+  category: distributions
+  core: true
+  summary: A grammar for composing distributions into event trees.
+  description: Join the delays in a case's history into a single distribution that can simulate a case or be fitted to observed ones.
+- name: ConvolvedDistributions.jl
+  repo: EpiAware/ConvolvedDistributions.jl
+  docs: https://convolveddistributions.epiaware.org/dev/
+  category: distributions
+  description: Convolve probability distributions, with shared numerical quadrature.
+- name: ModifiedDistributions.jl
+  repo: EpiAware/ModifiedDistributions.jl
+  docs: https://modifieddistributions.epiaware.org/dev/
+  category: distributions
+  core: true
+  summary: Rescale, weight, or modify distributions, keeping the full distribution interface.
+  description: Rescale, weight, modify hazards, or transform a distribution, while keeping the full Distributions.jl interface.
+- name: ReparameterisedDistributions.jl
+  repo: EpiAware/ReparameterisedDistributions.jl
+  docs: https://reparameteriseddistributions.epiaware.org/dev/
+  category: distributions
+  description: Express the same distribution under a different, equivalent parameterisation, so a model can be fitted in whatever form is most convenient and read back in your own.
+- name: LoweredDistributions.jl
+  repo: EpiAware/LoweredDistributions.jl
+  docs: https://lowereddistributions.epiaware.org/dev/
+  category: distributions
+  description: Lower a distribution, or a whole composed event tree, onto a backend-agnostic dynamical-systems representation (a phase-type chain or a CTMC), then hand it to Catalyst, SciML, AlgebraicPetri, or JumpProcesses.
+- name: DistributionsInference.jl
+  repo: EpiAware/DistributionsInference.jl
+  docs: https://github.com/EpiAware/DistributionsInference.jl
+  category: distributions
+  description: "A PPL-neutral fit protocol and log-density engine: any object that names its own parameters becomes fittable, with Turing.jl, Bijectors, and FlexiChains readback layered on as extensions rather than requirements."
+- name: EpiAwarePackageTools.jl
+  repo: EpiAware/EpiAwarePackageTools.jl
+  docs: https://epiawarepackagetools.epiaware.org/dev/
+  category: infrastructure
+  description: Shared scaffolding, quality checks, and test utilities used across the ecosystem.
+- name: EpiAwareADTools.jl
+  repo: EpiAware/EpiAwareADTools.jl
+  docs: https://epiawareadtools.epiaware.org/dev/
+  category: infrastructure
+  description: Automatic differentiation safety machinery for the stack, tested across ForwardDiff, ReverseDiff, Mooncake, and Enzyme. Deliberately framed as fixes we host while we try to fix things upstream.

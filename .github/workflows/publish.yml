@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # Daily rebuild so new package releases and registrations show up on the
+  # site without a commit (see packages/fetch-releases.ts).
+  schedule:
+    - cron: "30 6 * * *"
 
 permissions:
   contents: read
@@ -28,8 +32,20 @@ jobs:
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Test the release script helpers
+        run: deno test packages/
+
+      # The pre-render step refreshes package releases from GitHub here.
+      # If that fails, the build uses the snapshot in packages/releases.yml.
       - name: Render site
         run: quarto render
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       # Preview artifact for pull requests: reviewers can download the rendered
       # site from the run summary. See the sticky comment posted below.

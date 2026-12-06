@@ -1,6 +1,13 @@
 project:
   type: website
   output-dir: _site
+  # Fills in package status, releases, logos and feeds for packages/.
+  # See packages/fetch-releases.ts.
+  pre-render: packages/fetch-releases.ts
+  resources:
+    - packages/releases.xml
+    - packages/feeds/*.xml
+    - packages/logos/*.svg
 
 website:
   title: "EpiAware"
