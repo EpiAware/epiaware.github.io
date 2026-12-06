@@ -45,6 +45,8 @@ EPIAWARE_REFRESH_PACKAGES=1 GITHUB_TOKEN=$(gh auth token) quarto render
 
 The publish workflow also runs daily, so new releases appear without a commit.
 
+The pure helpers in `packages/release-utils.ts` have tests, which CI runs with `deno test packages/`.
+
 ## Structure
 
 - `index.qmd` — home
