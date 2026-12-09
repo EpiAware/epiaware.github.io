@@ -7,7 +7,6 @@ date: 2026-12-08
 categories: [release, ComposableRecurrences]
 image: benchmarks.png
 bibliography: references.bib
-draft: true
 ---
 
 *Also posted on [Sam Abbott's blog](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/).*
