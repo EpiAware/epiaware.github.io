@@ -50,3 +50,14 @@ export const displayDate = (date: string) =>
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(date));
+
+// Safe filename stem for a package logo or RSS feed.
+export const slug = (name: string) =>
+  name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Julia General registry package name: explicit `package` override when a
+// repository is not named `<Package>.jl` (for example EpiAware/skills ->
+// EpiAwareSkills), otherwise `name` without a trailing `.jl`.
+export const registryName = (
+  pkg: { name: string; package?: string },
+): string => (pkg.package ?? pkg.name).replace(/\.jl$/, "");

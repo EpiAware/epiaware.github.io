@@ -2,7 +2,9 @@
 # Both the packages page and the homepage cards are rendered from this file.
 #
 # Fields
-#   name         Package name, as registered (with .jl).
+#   name         Package name, as registered (with .jl), or repository display name.
+#   package      Optional Julia package name for General registry lookup when
+#                the repository is not named `<Package>.jl`.
 #   repo         GitHub repository as owner/name.
 #   docs         Documentation URL. The package name links here.
 #   category     modelling, distributions or infrastructure (the page filters).
@@ -78,3 +80,9 @@
   docs: https://epiawareadtools.epiaware.org/dev/
   category: infrastructure
   description: Automatic differentiation safety machinery for the stack, tested across ForwardDiff, ReverseDiff, Mooncake, and Enzyme. Deliberately framed as fixes we host while we try to fix things upstream.
+- name: EpiAware/skills
+  package: EpiAwareSkills
+  repo: EpiAware/skills
+  docs: https://github.com/EpiAware/skills
+  category: infrastructure
+  description: Language-neutral AI agent skills for infectious disease modelling, paired with static verification fixtures and Julia package workflow tooling.
