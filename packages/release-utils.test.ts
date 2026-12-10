@@ -4,7 +4,9 @@ import {
   esc,
   highestTag,
   latestLive,
+  registryName,
   semver,
+  slug,
   statusOf,
 } from "./release-utils.ts";
 
@@ -59,4 +61,25 @@ Deno.test("esc escapes HTML and XML specials", () => {
 
 Deno.test("displayDate formats in UK style, in UTC", () => {
   assert.equal(displayDate("2026-08-14"), "14 Aug 2026");
+});
+
+Deno.test("slug turns package and repo names into safe filename stems", () => {
+  assert.equal(slug("ComposableTuringIDModels.jl"), "composableturingidmodels-jl");
+  assert.equal(slug("EpiAware/skills"), "epiaware-skills");
+  assert.equal(slug("  EpiAware / skills! "), "epiaware-skills");
+});
+
+Deno.test("registryName uses explicit package override or strips .jl", () => {
+  assert.equal(
+    registryName({ name: "ComposableTuringIDModels.jl" }),
+    "ComposableTuringIDModels",
+  );
+  assert.equal(
+    registryName({ name: "EpiAware/skills", package: "EpiAwareSkills" }),
+    "EpiAwareSkills",
+  );
+  assert.equal(
+    registryName({ name: "EpiAware/skills", package: "EpiAwareSkills.jl" }),
+    "EpiAwareSkills",
+  );
 });
