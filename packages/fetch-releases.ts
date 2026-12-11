@@ -8,6 +8,8 @@ import {
   esc,
   highestTag,
   latestLive,
+  registryName,
+  slug,
   statusOf,
 } from "./release-utils.ts";
 
@@ -23,6 +25,7 @@ const FEED_LIMIT = 50;
 
 interface Package {
   name: string;
+  package?: string;
   repo: string;
   docs: string;
   logo?: string;
@@ -69,7 +72,6 @@ const token = Deno.env.get("GITHUB_TOKEN") ?? Deno.env.get("GH_TOKEN");
 const refresh = Deno.env.get("EPIAWARE_REFRESH_PACKAGES") === "1" ||
   Deno.env.get("GITHUB_ACTIONS") === "true";
 
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const today = () => new Date().toISOString().slice(0, 10);
 
 async function get(url: string, accept?: string): Promise<Response | null> {
@@ -108,8 +110,8 @@ async function getJson(url: string, accept?: string) {
 
 // Latest non-yanked version of a package in the General registry, or null if
 // the package is not registered.
-async function registeredVersion(name: string): Promise<string | null> {
-  const bare = name.replace(/\.jl$/, "");
+async function registeredVersion(pkg: Package): Promise<string | null> {
+  const bare = registryName(pkg);
   const url = "https://raw.githubusercontent.com/JuliaRegistries/General/" +
     `HEAD/${bare[0].toUpperCase()}/${bare}/Versions.toml`;
   const res = await get(url);
@@ -284,7 +286,7 @@ async function main() {
       continue;
     }
     try {
-      const registered = await registeredVersion(pkg.name);
+      const registered = await registeredVersion(pkg);
       const items = await releases(pkg.repo);
       items.forEach((i) => (i.pkg = pkg.name));
       const latest = items[0];

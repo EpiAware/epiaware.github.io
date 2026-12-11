@@ -1,0 +1,20 @@
+---
+title: "Page not found"
+pagetitle: "Page not found | EpiAware"
+description: "The requested page could not be found on the EpiAware site."
+toc: false
+search: false
+---
+
+We could not find a page at this address.
+It may have moved, been renamed, or belong to a package repository whose documentation is hosted separately.
+
+You can use the search icon in the navigation bar, or continue from one of the main sections below.
+
+- [Home](https://epiaware.org/) for an overview of EpiAware.
+- [Packages](https://epiaware.org/packages/index.html) for the full ecosystem inventory and documentation links.
+- [Tutorials](https://tutorials.epiaware.org) for runnable guides across EpiAware packages.
+- [Approaches](https://epiaware.org/approaches/index.html) for the modelling ideas behind the packages.
+- [EpiAware/skills](https://github.com/EpiAware/skills) for AI agent skills and canonical verification fixtures.
+
+If you followed a broken link from another page on this site, please [open an issue on GitHub](https://github.com/EpiAware/epiaware.github.io/issues).
