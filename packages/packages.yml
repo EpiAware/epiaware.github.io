@@ -83,6 +83,6 @@
 - name: EpiAware/skills
   package: EpiAwareSkills
   repo: EpiAware/skills
-  docs: https://github.com/EpiAware/skills
+  docs: https://epiaware.org/skills/dev/
   category: infrastructure
   description: Language-neutral AI agent skills for infectious disease modelling, paired with static verification fixtures and Julia package workflow tooling.
