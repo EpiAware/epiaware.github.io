@@ -1,44 +1,25 @@
 ```{=html}
 <script>
-// Shared behaviour for the filterable tables (packages, tutorials).
+// Search and category filtering for the tutorials table. The packages page
+// uses _includes/package-filters.qmd.
 // Wrap controls and table in .filter-table-wrap, give each row a
-// data-category, and this handles search and category filtering. Rows may
-// also carry a data-status, filtered by buttons with data-status, and a
-// tbody may open with a .status-heading row, shown while its group has rows.
-// Elements with data-sum show the total of that data attribute over the
-// rows shown.
+// data-category, and this handles search and category filtering.
 document.querySelectorAll('.filter-table-wrap').forEach(function (wrap) {
   const search = wrap.querySelector('.filter-search');
   const buttons = Array.from(wrap.querySelectorAll('.filter-btn'));
-  const rows = Array.from(
-    wrap.querySelectorAll('tbody tr:not(.status-heading)'));
-  const headings = Array.from(wrap.querySelectorAll('tr.status-heading'));
+  const rows = Array.from(wrap.querySelectorAll('tbody tr'));
   const empty = wrap.querySelector('.filter-empty');
   let category = 'all';
-  let status = 'all';
 
   function apply() {
     const query = search ? search.value.trim().toLowerCase() : '';
     let shown = 0;
     rows.forEach(function (row) {
       const inCategory = category === 'all' || row.dataset.category === category;
-      const inStatus = status === 'all' || row.dataset.status === status;
       const matches = query === '' || row.textContent.toLowerCase().includes(query);
-      const show = inCategory && inStatus && matches;
+      const show = inCategory && matches;
       row.hidden = !show;
       if (show) shown++;
-    });
-    headings.forEach(function (heading) {
-      const group = heading.closest('tbody');
-      heading.hidden = !Array.from(group.querySelectorAll('tr:not(.status-heading)'))
-        .some(function (row) { return !row.hidden; });
-    });
-    // Totals tiles (data-sum) add up a data attribute of the rows shown.
-    wrap.querySelectorAll('[data-sum]').forEach(function (tile) {
-      const key = tile.dataset.sum;
-      const total = rows.filter(function (row) { return !row.hidden; })
-        .reduce(function (n, row) { return n + (Number(row.dataset[key]) || 0); }, 0);
-      tile.textContent = total.toLocaleString('en-GB');
     });
     if (empty) empty.hidden = shown !== 0;
   }
@@ -46,12 +27,9 @@ document.querySelectorAll('.filter-table-wrap').forEach(function (wrap) {
   if (search) search.addEventListener('input', apply);
   buttons.forEach(function (button) {
     button.addEventListener('click', function () {
-      const key = button.dataset.status !== undefined ? 'status' : 'category';
-      buttons.filter(b => (b.dataset.status !== undefined) === (key === 'status'))
-        .forEach(b => b.classList.remove('is-active'));
+      buttons.forEach(b => b.classList.remove('is-active'));
       button.classList.add('is-active');
-      if (key === 'status') status = button.dataset.status;
-      else category = button.dataset.category;
+      category = button.dataset.category;
       apply();
     });
   });

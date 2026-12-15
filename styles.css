@@ -587,20 +587,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .team-card .name { font-weight: 600; }
 .team-card .role { font-size: 0.9rem; opacity: 0.8; }
 
-/* Packages grouped by release status, with a generated status line. */
-.package-table tr.status-heading th {
-  padding-top: 1.4rem;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.75;
-}
-.package-status-line {
-  margin-top: 0.3rem;
-  font-size: 0.85rem;
-  opacity: 0.75;
-}
-
 /* Impact totals above the packages table, and each package's stats line. */
 .impact-tiles {
   display: grid;
@@ -628,8 +614,267 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .impact-note {
   margin: 0 0 1rem;
 }
-.package-stats {
-  margin-top: 0.25rem;
-  font-size: 0.82rem;
-  opacity: 0.8;
+
+/* Packages page filters, after the samabbott.co.uk software page. */
+.filter-select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--bs-border-color, #d9e0e6);
+  border-radius: 8px;
+  background: var(--bs-body-bg, #fff);
+  color: inherit;
+  font-size: 0.85rem;
+  max-width: 100%;
+}
+.filter-select:hover,
+.filter-select:focus {
+  border-color: var(--epi-primary, #0f7c8f);
+}
+.filter-chips {
+  display: contents;
+}
+.filter-chip {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--epi-primary, #0f7c8f);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.filter-count {
+  margin: -0.4rem 0 0.4rem;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* Stars and releases over time, drawn by _includes/package-filters.qmd. */
+.time-chart {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 0.6rem 0 0.4rem;
+}
+@media (max-width: 600px) {
+  .time-chart { grid-template-columns: 1fr; }
+}
+.time-panel {
+  margin: 0;
+  border: 1px solid var(--bs-border-color, #d9e0e6);
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem 0.2rem;
+}
+.time-panel figcaption {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.series-total { font-weight: 700; margin-left: 0.25rem; }
+.stars-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.stars-chart text {
+  font-size: 9px;
+  fill: currentColor;
+  opacity: 0.7;
+}
+.stars-chart .stars-tick { stroke: var(--bs-border-color, #d9e0e6); }
+.stars-chart .stars-rule {
+  stroke: var(--bs-border-color, #d9e0e6);
+  stroke-dasharray: 2 3;
+}
+.stars-chart .stars-line {
+  fill: none;
+  stroke: #b7791f;
+  stroke-width: 2;
+}
+.stars-chart .stars-area { fill: rgba(183, 121, 31, 0.15); }
+.stars-chart[data-series="releases"] .stars-line {
+  stroke: var(--epi-primary, #0f7c8f);
+}
+.stars-chart[data-series="releases"] .stars-area {
+  fill: rgba(15, 124, 143, 0.15);
+}
+.stars-chart .stars-dot { fill: currentColor; }
+.stars-chart text.stars-tip { opacity: 1; font-weight: 600; }
+.package-table td,
+.package-table th {
+  overflow-wrap: anywhere;
+}
+.impact-tile[title],
+.sw-pop [title] {
+  cursor: help;
+}
+
+/* Jump bar to each section of the packages page, kept in view. */
+.section-bar {
+  position: sticky;
+  /* Below the sticky site navbar; the script sets its measured height. */
+  top: var(--epi-navbar-h, 62px);
+  z-index: 20;
+  display: flex;
+  gap: 0.3rem 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--bs-border-color, #d9e0e6);
+  background: var(--bs-body-bg, #fff);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.section-bar a {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.75;
+  padding-bottom: 0.15rem;
+  border-bottom: 2px solid transparent;
+}
+.section-bar a:hover,
+.section-bar a.is-current {
+  opacity: 1;
+  border-bottom-color: var(--epi-primary, #0f7c8f);
+}
+.section-bar a.is-empty { opacity: 0.35; }
+.section-n {
+  font-weight: 700;
+  margin-left: 0.15rem;
+}
+.sw-section,
+.section-anchor,
+#built-on-epiaware,
+#related-tools {
+  scroll-margin-top: calc(var(--epi-navbar-h, 62px) + 3.5rem);
+}
+.sw-section[hidden] { display: none; }
+.sw-section-title {
+  margin: 1.6rem 0 0.2rem;
+  font-size: 1.1rem;
+}
+.sw-section-note {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* Package tiles, after the samabbott.co.uk software page: a logo and name,
+   with details in a pop-up on hover, keyboard focus or tap. */
+.sw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.2rem 1rem;
+  margin: 1rem 0 1.5rem;
+}
+@media (max-width: 640px) {
+  .sw-tiles { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
+}
+.sw-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.4rem;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+}
+.sw-tile:hover,
+.sw-tile:focus-within { background: rgba(15, 124, 143, 0.08); }
+.sw-tile:focus-visible { box-shadow: 0 0 0 2px var(--epi-primary, #0f7c8f); }
+.sw-tile .pkg-logo {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+.sw-tile .pkg-logo.blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(15, 124, 143, 0.12);
+  color: var(--epi-primary, #0f7c8f);
+  font-size: 2rem;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .sw-tile .pkg-logo { width: 64px; height: 64px; }
+}
+.sw-name {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sw-stats {
+  margin: -0.3rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 0.7;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5rem;
+}
+.sw-pop {
+  position: absolute;
+  top: calc(100% - 0.4rem);
+  left: 50%;
+  width: min(330px, 90vw);
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  z-index: 30;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #d9e0e6);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  /* Hidden pop-ups take no space, so tiles near the edge cannot make the
+     page scroll sideways. */
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  cursor: auto;
+}
+.sw-tile:hover .sw-pop,
+.sw-tile:focus-within .sw-pop {
+  display: flex;
+}
+.sw-pop h4 { margin: 0; font-size: 1.05rem; }
+.sw-pop p { margin: 0; }
+.sw-pop .desc { font-size: 0.92rem; }
+.sw-pop .card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.sw-pop .card-links { font-size: 0.8rem; opacity: 0.85; }
+.sw-pop .card-links:has(.sw-row) { overflow: hidden; }
+.sw-status-note { font-size: 0.75rem; opacity: 0.65; }
+/* Dot-separated rows. Every item starts with a dot and the row is shifted
+   left by one dot, so a dot that starts a wrapped line is clipped. */
+.sw-row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+  margin-left: -1rem;
+}
+.sw-row > *::before {
+  content: "·";
+  display: inline-block;
+  width: 1rem;
+  text-align: center;
+  opacity: 0.6;
+}
+.sw-pop a.sw-metric {
+  color: inherit;
+  text-decoration: none;
+}
+.sw-pop a.sw-metric:hover {
+  color: var(--epi-primary, #0f7c8f);
+  text-decoration: underline;
 }

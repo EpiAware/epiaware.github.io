@@ -42,10 +42,14 @@ jobs:
 
       # The pre-render step refreshes package releases from GitHub here.
       # If that fails, the build uses the snapshot in packages/releases.yml.
+      # PUBLIC_TOKEN is optional: a personal token with no scopes, used for
+      # star dates and code search, which refuse the workflow token. Without
+      # it the page has no stars chart or code mentions.
       - name: Render site
         run: quarto render
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PUBLIC_TOKEN: ${{ secrets.PUBLIC_TOKEN }}
 
       # Preview artifact for pull requests: reviewers can download the rendered
       # site from the run summary. See the sticky comment posted below.

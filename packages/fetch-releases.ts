@@ -11,11 +11,15 @@ import {
   installRow,
   isPerson,
   latestLive,
+  mentionsQuery,
+  monthCounts,
+  people as peopleOf,
   registryName,
   requestColumns,
   slug,
   statusOf,
   TarReader,
+  yearsActive,
 } from "./release-utils.ts";
 
 // Imported in main() so a failed import falls back to the snapshot.
@@ -61,7 +65,14 @@ interface Entry {
   // Impact stats, kept from the last refresh that reached each source.
   stars?: number;
   created?: string;
+  pushed?: string;
   releases_count?: number;
+  // Monthly counts ("YYYY-MM" to n) for the charts over time.
+  star_months?: Record<string, number>;
+  release_months?: Record<string, number>;
+  // GitHub logins of people who committed, for the contributor filter.
+  collaborators?: string[];
+  mentions?: number;
   people?: number;
   installs?: number;
   dependents?: number;
@@ -83,6 +94,11 @@ class NetworkError extends Error {}
 class HttpError extends Error {}
 
 const token = Deno.env.get("GITHUB_TOKEN") ?? Deno.env.get("GH_TOKEN");
+// The token GitHub Actions gives a workflow is refused for star dates and
+// code search, so those use PUBLIC_TOKEN, a personal token with no scopes.
+// Locally any GitHub token works.
+const publicToken = Deno.env.get("PUBLIC_TOKEN") ||
+  (Deno.env.get("GITHUB_ACTIONS") === "true" ? undefined : token);
 const refresh = Deno.env.get("EPIAWARE_REFRESH_PACKAGES") === "1" ||
   Deno.env.get("GITHUB_ACTIONS") === "true";
 
@@ -92,11 +108,12 @@ async function get(
   url: string,
   accept?: string,
   timeout = TIMEOUT_MS,
+  auth = token,
 ): Promise<Response | null> {
   const headers: Record<string, string> = { "User-Agent": "epiaware-site" };
   if (accept) headers["Accept"] = accept;
-  if (token && url.startsWith("https://api.github.com/")) {
-    headers["Authorization"] = `Bearer ${token}`;
+  if (auth && url.startsWith("https://api.github.com/")) {
+    headers["Authorization"] = `Bearer ${auth}`;
   }
   let res: Response;
   try {
@@ -121,8 +138,13 @@ async function get(
   return res;
 }
 
-async function getJson(url: string, accept?: string) {
-  const res = await get(url, accept ?? "application/vnd.github+json");
+async function getJson(url: string, accept?: string, auth = token) {
+  const res = await get(
+    url,
+    accept ?? "application/vnd.github+json",
+    TIMEOUT_MS,
+    auth,
+  );
   return res ? await res.json() : null;
 }
 
@@ -250,13 +272,86 @@ ${built}${body}</channel>
 
 // Impact stats -------------------------------------------------------------
 
-// Stars and creation date of a repository.
+// Stars, creation date and latest push of a repository.
 async function repoInfo(repo: string) {
   const info = await getJson(`https://api.github.com/repos/${repo}`);
+  const day = (d: unknown) => (d ? String(d).slice(0, 10) : undefined);
   return {
     stars: Number(info?.stargazers_count ?? 0),
-    created: info?.created_at ? String(info.created_at).slice(0, 10) : undefined,
+    created: day(info?.created_at),
+    pushed: day(info?.pushed_at),
   };
+}
+
+// Stars by month, from the date of each star. Needs PUBLIC_TOKEN in GitHub
+// Actions, so without it the last known counts stay.
+async function starMonths(
+  repo: string,
+): Promise<Record<string, number> | undefined> {
+  if (!publicToken) return undefined;
+  const stamps: string[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const stars = await getJson(
+      `https://api.github.com/repos/${repo}/stargazers?per_page=100&page=${page}`,
+      "application/vnd.github.star+json",
+      publicToken,
+    ) as Array<{ starred_at?: string }> | null;
+    if (!stars?.length) break;
+    stamps.push(...stars.map((s) => s.starred_at ?? ""));
+    if (stars.length < 100) break;
+  }
+  return monthCounts(stamps);
+}
+
+// People, not bots, who committed to a repository.
+async function collaborators(repo: string): Promise<string[]> {
+  const out: string[] = [];
+  for (let page = 1; page <= 5; page++) {
+    const users = await getJson(
+      `https://api.github.com/repos/${repo}/contributors?per_page=100&page=${page}`,
+    ) as Array<{ login?: string; type?: string }> | null;
+    if (!users?.length) break;
+    out.push(...peopleOf(users));
+    if (users.length < 100) break;
+  }
+  return out;
+}
+
+// Files on GitHub outside the package's organisation that load it, from
+// GitHub code search. Needs PUBLIC_TOKEN in GitHub Actions.
+async function mentions(pkg: Package): Promise<number | undefined> {
+  if (!publicToken) return undefined;
+  const q = encodeURIComponent(
+    mentionsQuery(registryName(pkg), pkg.repo.split("/")[0]),
+  );
+  // Code search allows 10 requests a minute.
+  await new Promise((resolve) => setTimeout(resolve, 7000));
+  const res = await getJson(
+    `https://api.github.com/search/code?q=${q}&per_page=1`,
+    undefined,
+    publicToken,
+  );
+  return res ? Number(res.total_count ?? 0) : undefined;
+}
+
+// Display names of people who committed to two or more packages, for the
+// contributor filter. GitHub logins are used where no name is set.
+async function names(entries: Entry[]): Promise<Record<string, string>> {
+  const counts = new Map<string, number>();
+  for (const e of entries) {
+    for (const login of e.collaborators ?? []) {
+      counts.set(login, (counts.get(login) ?? 0) + 1);
+    }
+  }
+  const out: Record<string, string> = {};
+  for (const [login, n] of counts) {
+    if (n < 2) continue;
+    const user = await getJson(`https://api.github.com/users/${login}`)
+      .catch(() => null);
+    const name = String(user?.name ?? "").trim();
+    if (name) out[login] = esc(name);
+  }
+  return out;
 }
 
 // People, not bots, who opened an issue or pull request on a repository.
@@ -384,7 +479,11 @@ async function addJuliaStats(packages: Package[], entries: Entry[]) {
 // Totals across packages for the packages page and the org profile README.
 // The people total is kept from the last complete count when some
 // repositories could not be read.
-async function writeStats(entries: Entry[], people: number | null) {
+async function writeStats(
+  entries: Entry[],
+  people: number | null,
+  logins: Record<string, string> | null,
+) {
   const previous = await Deno.readTextFile(STATS)
     .then((t) => (JSON.parse(t) as Array<Record<string, unknown>>)[0])
     .catch(() => null);
@@ -399,7 +498,11 @@ async function writeStats(entries: Entry[], people: number | null) {
     installs: sum("installs"),
     releases: sum("releases_count"),
     dependents: sum("dependents"),
+    mentions: sum("mentions"),
+    longstanding: entries
+      .filter((e) => yearsActive(e.created, e.pushed) >= 3).length,
     people: people ?? Number(previous?.people ?? 0),
+    names: logins ?? previous?.names ?? {},
     package_stats: entries.map((e) => ({
       name: e["release-package"],
       repo: e.repo,
@@ -409,7 +512,9 @@ async function writeStats(entries: Entry[], people: number | null) {
       releases: e.releases_count ?? null,
       dependents: e.dependents ?? null,
       people: e.people ?? null,
+      mentions: e.mentions ?? null,
       created: e.created ?? null,
+      pushed: e.pushed ?? null,
     })),
   };
   const same = (a: unknown, b: unknown) =>
@@ -506,6 +611,18 @@ async function main() {
       );
       const info = await repoInfo(pkg.repo);
       const who = await repoPeople(pkg.repo);
+      // Optional extras: a failure keeps the last known values.
+      const keep = <T>(what: string, last: T) => (err: Error) => {
+        console.warn(`  ${what} for ${pkg.name} kept: ${err.message}`);
+        return last;
+      };
+      const stars = info.stars
+        ? await starMonths(pkg.repo).catch(keep("star dates", undefined))
+        : {};
+      const mentioned = await mentions(pkg)
+        .catch(keep("code mentions", undefined));
+      const committers = await collaborators(pkg.repo)
+        .catch(keep("contributors", base.collaborators));
       who.forEach((p) => everyone.add(p));
       allItems.push(...items);
       entries.push({
@@ -523,7 +640,12 @@ async function main() {
         checked_display: displayDate(today()),
         stars: info.stars,
         created: info.created,
+        pushed: info.pushed,
         releases_count: items.length,
+        star_months: stars ?? base.star_months,
+        release_months: monthCounts(items.map((i) => i.date)),
+        collaborators: committers,
+        mentions: mentioned ?? base.mentions,
         people: who.size,
         installs: base.installs,
         dependents: base.dependents,
@@ -558,7 +680,8 @@ async function main() {
   }
 
   if (snapshot) {
-    await writeStats(entries, peopleComplete ? everyone.size : null);
+    const logins = reachable ? await names(entries).catch(() => null) : null;
+    await writeStats(entries, peopleComplete ? everyone.size : null, logins);
   }
 
   // JSON is valid YAML, and Quarto listings read .yml files.

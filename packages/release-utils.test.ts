@@ -7,12 +7,16 @@ import {
   installRow,
   isPerson,
   latestLive,
+  mentionsQuery,
+  monthCounts,
+  people,
   registryName,
   requestColumns,
   semver,
   slug,
   statusOf,
   TarReader,
+  yearsActive,
 } from "./release-utils.ts";
 
 Deno.test("semver parses plain and v-prefixed versions only", () => {
@@ -69,7 +73,10 @@ Deno.test("displayDate formats in UK style, in UTC", () => {
 });
 
 Deno.test("slug turns package and repo names into safe filename stems", () => {
-  assert.equal(slug("ComposableTuringIDModels.jl"), "composableturingidmodels-jl");
+  assert.equal(
+    slug("ComposableTuringIDModels.jl"),
+    "composableturingidmodels-jl",
+  );
   assert.equal(slug("EpiAware/skills"), "epiaware-skills");
   assert.equal(slug("  EpiAware / skills! "), "epiaware-skills");
 });
@@ -138,9 +145,9 @@ function tar(files: Record<string, string>): Uint8Array {
 
 Deno.test("TarReader yields wanted files across chunk boundaries", () => {
   const bytes = tar({
-    "A/Alpha/Deps.toml": "Foo = \"u1\"\n",
-    "A/Alpha/Package.toml": "name = \"Alpha\"\n",
-    "B/Beta/WeakDeps.toml": "Bar = \"u2\"\n",
+    "A/Alpha/Deps.toml": 'Foo = "u1"\n',
+    "A/Alpha/Package.toml": 'name = "Alpha"\n',
+    "B/Beta/WeakDeps.toml": 'Bar = "u2"\n',
   });
   const reader = new TarReader((p) => dependentName(p) !== null);
   const seen: string[] = [];
@@ -156,7 +163,52 @@ Deno.test("TarReader yields wanted files across chunk boundaries", () => {
 });
 
 Deno.test("dependentName reads the package from a registry path", () => {
-  assert.equal(dependentName("C/CensoredDistributions/Deps.toml"), "CensoredDistributions");
+  assert.equal(
+    dependentName("C/CensoredDistributions/Deps.toml"),
+    "CensoredDistributions",
+  );
   assert.equal(dependentName("W/Wren/WeakDeps.toml"), "Wren");
   assert.equal(dependentName("C/Foo/Package.toml"), null);
+});
+
+Deno.test("monthCounts groups stamps by month in date order", () => {
+  assert.deepEqual(
+    monthCounts([
+      "2025-03-02T10:00:00Z",
+      "2024-11-30",
+      "2025-03-31T23:59:59Z",
+      null,
+      "not a date",
+    ]),
+    { "2024-11": 1, "2025-03": 2 },
+  );
+  assert.deepEqual(Object.keys(monthCounts(["2025-02-01", "2024-12-01"])), [
+    "2024-12",
+    "2025-02",
+  ]);
+});
+
+Deno.test("mentionsQuery searches for using outside the owner", () => {
+  assert.equal(
+    mentionsQuery("CensoredDistributions", "EpiAware"),
+    '"using CensoredDistributions" -org:EpiAware',
+  );
+});
+
+Deno.test("people keeps contributors who are not bots", () => {
+  assert.deepEqual(
+    people([
+      { login: "seabbs", type: "User" },
+      { login: "dependabot[bot]", type: "Bot" },
+      { login: "seabbs-bot", type: "User" },
+      { login: "SamuelBrand1", type: "User" },
+    ]),
+    ["seabbs", "SamuelBrand1"],
+  );
+});
+
+Deno.test("yearsActive measures creation to latest push", () => {
+  assert.equal(yearsActive("2021-01-01", null), 0);
+  assert.ok(Math.abs(yearsActive("2021-01-01", "2024-01-01") - 3) < 0.01);
+  assert.equal(yearsActive("2024-01-01", "2023-01-01"), 0);
 });
