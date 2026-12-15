@@ -94,6 +94,11 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   gap: 3rem;
   align-items: center;
 }
+/* Grid columns would otherwise grow to fit their widest line of code, which
+   made the page scroll sideways on phones; the code scrolls instead. */
+.what-is-turing-grid > * {
+  min-width: 0;
+}
 /* On the approach pages the left column is headings only, so it needs less
    room than on the home page. Give the code window the space instead, and
    trim the outer padding, which is otherwise squeezed by the sidebar. */
@@ -230,6 +235,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   padding-left: 1rem;
   padding-right: 1rem;
 }
+/* As above: a long package name must not widen its column. */
+.core-packages-grid > * {
+  min-width: 0;
+}
 .package-card {
   text-align: left;
   border-radius: 12px;
@@ -245,6 +254,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   font-size: 1.1rem;
   margin-bottom: 0.5rem;
   display: block;
+  overflow-wrap: anywhere;
 }
 
 /* Desktop-only / mobile-only button visibility --------------------------- */
