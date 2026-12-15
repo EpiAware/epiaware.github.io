@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="GenerationTime.jl logo">
+  <title>GenerationTime.jl logo</title>
+  <desc>An infector and the case they infect, joined by a transmission arc, with the generation time distribution drawn on the time axis between them.</desc>
+  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
+
+  <!-- Time axis -->
+  <line x1="85" y1="250" x2="315" y2="250" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Generation time distribution between infection times -->
+  <path d="M 110,250 C 140,250 155,175 185,175 C 220,175 245,246 290,250" fill="none" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Transmission from infector to infectee -->
+  <path d="M 110,232 Q 200,40 286,226" fill="none" stroke="#8b5cf6" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+  <path d="M 288,234 L 278,218 L 294,221 Z" fill="#8b5cf6"/>
+
+  <!-- Infector and infectee -->
+  <circle cx="110" cy="250" r="13" fill="#0ea5e9"/>
+  <circle cx="290" cy="250" r="13" fill="#10b981"/>
+
+  <text x="200" y="335" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#71809a" text-anchor="middle">Generation</text>
+  <text x="200" y="360" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#8090a6" text-anchor="middle">Time.jl</text>
+</svg>

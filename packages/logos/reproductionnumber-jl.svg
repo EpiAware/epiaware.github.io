@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="ReproductionNumber.jl logo">
+  <title>ReproductionNumber.jl logo</title>
+  <desc>One case infecting three others, each of whom starts a fainter next generation of infections.</desc>
+  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
+
+  <!-- Next generation, fading out -->
+  <g fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" opacity="0.45">
+    <path d="M 215,125 L 275,109"/>
+    <path d="M 215,125 L 275,141"/>
+    <path d="M 215,195 L 275,179"/>
+    <path d="M 215,195 L 275,211"/>
+    <path d="M 215,265 L 275,249"/>
+    <path d="M 215,265 L 275,281"/>
+  </g>
+  <g fill="#10b981" opacity="0.45">
+    <circle cx="275" cy="109" r="7"/>
+    <circle cx="275" cy="141" r="7"/>
+    <circle cx="275" cy="179" r="7"/>
+    <circle cx="275" cy="211" r="7"/>
+    <circle cx="275" cy="249" r="7"/>
+    <circle cx="275" cy="281" r="7"/>
+  </g>
+
+  <!-- One case infects three -->
+  <g fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round">
+    <path d="M 110,195 Q 150,130 203,126"/>
+    <path d="M 110,195 L 201,195"/>
+    <path d="M 110,195 Q 150,260 203,264"/>
+  </g>
+  <g fill="#db2777">
+    <circle cx="215" cy="125" r="11"/>
+    <circle cx="215" cy="195" r="11"/>
+    <circle cx="215" cy="265" r="11"/>
+  </g>
+  <circle cx="100" cy="195" r="16" fill="#0ea5e9"/>
+
+  <text x="200" y="335" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#71809a" text-anchor="middle">Reproduction</text>
+  <text x="200" y="360" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#8090a6" text-anchor="middle">Number.jl</text>
+</svg>

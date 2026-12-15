@@ -23,66 +23,76 @@
   category: modelling
   core: true
   summary: Assemble infectious disease models from interchangeable parts as a single Turing model.
-  description: Assemble infectious disease models from interchangeable infection and observation parts as a single Turing model. The package that ties the ecosystem together.
+  description: Build infectious disease models in Turing.jl from interchangeable infection, latent and observation components.
 - name: ComposableRecurrences.jl
   repo: EpiAware/ComposableRecurrences.jl
-  docs: https://github.com/EpiAware/ComposableRecurrences.jl
+  docs: https://composablerecurrences.epiaware.org/dev/
   category: modelling
-  description: Fast, differentiable recurrences and causal convolutions, the renewal, autoregressive and delay steps inside a model. Registered at v0.2.0, with Mooncake and Enzyme gradient rules.
+  description: Write renewal, autoregressive and delay steps as composable, differentiable recurrences and convolutions.
 - name: CensoredDistributions.jl
   repo: EpiAware/CensoredDistributions.jl
   docs: https://censoreddistributions.epiaware.org/
   category: distributions
   core: true
   summary: Handle the censoring and truncation biases common in epidemiological delay data.
-  description: Handle the interval censoring and truncation biases common in epidemiological delay data, wrapping any Distributions.jl distribution, and convolve series of censored delays with <code>convolve_series</code>.
+  description: Account for primary event censoring, interval censoring and truncation when fitting epidemiological delay distributions.
 - name: ComposedDistributions.jl
   repo: EpiAware/ComposedDistributions.jl
   docs: https://composeddistributions.epiaware.org/dev/
   category: distributions
   core: true
   summary: A grammar for composing distributions into event trees.
-  description: Join the delays in a case's history into a single distribution that can simulate a case or be fitted to observed ones.
+  description: Compose distributions in sequence, in parallel or as competing risks into one distribution of a case's history.
 - name: ConvolvedDistributions.jl
   repo: EpiAware/ConvolvedDistributions.jl
   docs: https://convolveddistributions.epiaware.org/dev/
   category: distributions
-  description: Convolve probability distributions, with shared numerical quadrature.
+  description: Get the distribution of a sum of independent delays from any Distributions.jl distributions.
 - name: ModifiedDistributions.jl
   repo: EpiAware/ModifiedDistributions.jl
   docs: https://modifieddistributions.epiaware.org/dev/
   category: distributions
   core: true
   summary: Rescale, weight, or modify distributions, keeping the full distribution interface.
-  description: Rescale, weight, modify hazards, or transform a distribution, while keeping the full Distributions.jl interface.
+  description: Rescale, weight, thin or transform a distribution while it keeps the full Distributions.jl interface.
 - name: ReparameterisedDistributions.jl
   repo: EpiAware/ReparameterisedDistributions.jl
   docs: https://reparameteriseddistributions.epiaware.org/dev/
   category: distributions
-  description: Express the same distribution under a different, equivalent parameterisation, so a model can be fitted in whatever form is most convenient and read back in your own.
+  description: Specify a distribution by the parameters you know, such as a mean and standard deviation.
 - name: LoweredDistributions.jl
   repo: EpiAware/LoweredDistributions.jl
   docs: https://lowereddistributions.epiaware.org/dev/
   category: distributions
-  description: Lower a distribution, or a whole composed event tree, onto a backend-agnostic dynamical-systems representation (a phase-type chain or a CTMC), then hand it to Catalyst, SciML, AlgebraicPetri, or JumpProcesses.
+  description: Turn a distribution or event tree into a phase-type chain or Markov chain for dynamical models.
 - name: DistributionsInference.jl
   repo: EpiAware/DistributionsInference.jl
-  docs: https://github.com/EpiAware/DistributionsInference.jl
+  docs: https://distributionsinference.epiaware.org/dev/
   category: distributions
-  description: "A PPL-neutral fit protocol and log-density engine: any object that names its own parameters becomes fittable, with Turing.jl, Bijectors, and FlexiChains readback layered on as extensions rather than requirements."
+  description: Fit any distribution or event tree with Turing, Wren or Optim from the same code.
+- name: GenerationTime.jl
+  repo: EpiAware/GenerationTime.jl
+  docs: https://github.com/EpiAware/GenerationTime.jl
+  category: distributions
+  description: Build generation time and serial interval distributions for infectious disease models from Distributions.jl objects.
+- name: ReproductionNumber.jl
+  repo: EpiAware/ReproductionNumber.jl
+  docs: https://github.com/EpiAware/ReproductionNumber.jl
+  category: distributions
+  description: Get reproduction numbers from growth rates, incidence and offspring data through one function.
 - name: EpiAwarePackageTools.jl
   repo: EpiAware/EpiAwarePackageTools.jl
   docs: https://epiawarepackagetools.epiaware.org/dev/
   category: infrastructure
-  description: Shared scaffolding, quality checks, and test utilities used across the ecosystem.
+  description: Adopt and keep in step the shared CI, documentation, quality and AD checks across packages.
 - name: EpiAwareADTools.jl
   repo: EpiAware/EpiAwareADTools.jl
   docs: https://epiawareadtools.epiaware.org/dev/
   category: infrastructure
-  description: Automatic differentiation safety machinery for the stack, tested across ForwardDiff, ReverseDiff, Mooncake, and Enzyme. Deliberately framed as fixes we host while we try to fix things upstream.
+  description: Make densities, CDFs and quantiles differentiable under ForwardDiff, ReverseDiff, Mooncake and Enzyme.
 - name: EpiAware/skills
   package: EpiAwareSkills
   repo: EpiAware/skills
   docs: https://epiaware.org/skills/dev/
   category: infrastructure
-  description: Language-neutral AI agent skills for infectious disease modelling, paired with static verification fixtures and Julia package workflow tooling.
+  description: Agent skills that guide infectious disease modelling with checklists and verification fixtures, in any language.

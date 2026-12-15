@@ -31,6 +31,25 @@ for (const ext of items.filter((item) => item["part-of"] !== undefined)) {
 const extSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const categories = [...new Set(packages.map((pkg) => pkg.category))];
 const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+// Packages are grouped by release status, most settled first. The line under
+// each pitch is generated from the status, so no package writes its own.
+const statusOrder = ["stable", "maturing", "experimental", "archived", "unchecked"];
+const statusLine = {
+  stable: "Stable: 1.0 or later, with a semantically versioned API.",
+  maturing: "Maturing: registered, with the API settling on a 0.x version.",
+  experimental: "Experimental: no registered release yet, so expect the API to change.",
+  archived: "Archived: no longer developed.",
+  unchecked: "Status not checked yet.",
+};
+const statusOf = (pkg) => (data.get(pkg.name) ?? {}).status ?? "unchecked";
+const groups = statusOrder
+  .map((status) => [status, packages
+    .map((pkg, i) => [pkg, i])
+    .filter(([pkg]) => statusOf(pkg) === status)
+    .sort(([a, i], [b, j]) =>
+      categories.indexOf(a.category) - categories.indexOf(b.category) || i - j)
+    .map(([pkg]) => pkg)])
+  .filter(([, pkgs]) => pkgs.length);
 %>
 
 ```{=html}
@@ -44,19 +63,27 @@ const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
     <button class="filter-btn" data-category="<%= category %>"><%= capitalise(category) %></button>
 <% } %>
   </div>
+  <div class="filter-buttons" role="group" aria-label="Filter packages by status">
+    <button class="filter-btn is-active" data-status="all">Any status</button>
+<% for (const [status] of groups) { %>
+    <button class="filter-btn" data-status="<%= status %>"><%= capitalise(status) %></button>
+<% } %>
+  </div>
 </div>
 
 <table class="data-table package-table caption-top table" data-quarto-disable-processing="true">
   <thead>
     <tr><th scope="col">Package</th><th scope="col">What it does</th></tr>
   </thead>
-  <tbody>
-<% for (const pkg of packages) {
+<% for (const [status, pkgs] of groups) { %>
+  <tbody data-status="<%= status %>">
+    <tr class="status-heading"><th scope="rowgroup" colspan="2"><%= capitalise(status) %></th></tr>
+<% for (const pkg of pkgs) {
   const info = data.get(pkg.name) ?? {};
   const repo = `https://github.com/${pkg.repo}`;
   const line = releaseLine(info);
 %>
-    <tr data-category="<%= pkg.category %>">
+    <tr data-category="<%= pkg.category %>" data-status="<%= status %>">
       <td class="data-name">
         <span class="package-logo"><% if (info.logo) { %><img src="<%= info.logo %>" alt="" loading="lazy"><% } %></span>
         <a href="<%= pkg.docs %>"><%= pkg.name %></a>
@@ -64,6 +91,7 @@ const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
       </td>
       <td>
         <%= pkg.description %>
+        <div class="package-status-line"><%= statusLine[status] %></div>
         <div class="package-meta">
           <span class="package-links">
             <a href="<%= pkg.docs %>" aria-label="<%= pkg.name %> documentation">Docs</a>
@@ -78,6 +106,7 @@ const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
     </tr>
 <% } %>
   </tbody>
+<% } %>
 </table>
 
 <p class="filter-empty" hidden>No packages match that search.</p>

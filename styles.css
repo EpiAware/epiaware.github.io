@@ -586,3 +586,17 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 .team-card .name { font-weight: 600; }
 .team-card .role { font-size: 0.9rem; opacity: 0.8; }
+
+/* Packages grouped by release status, with a generated status line. */
+.package-table tr.status-heading th {
+  padding-top: 1.4rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+.package-status-line {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
