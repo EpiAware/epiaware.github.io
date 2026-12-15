@@ -2,23 +2,34 @@
 <script>
 // Shared behaviour for the filterable tables (packages, tutorials).
 // Wrap controls and table in .filter-table-wrap, give each row a
-// data-category, and this handles search and category filtering.
+// data-category, and this handles search and category filtering. Rows may
+// also carry a data-status, filtered by buttons with data-status, and a
+// tbody may open with a .status-heading row, shown while its group has rows.
 document.querySelectorAll('.filter-table-wrap').forEach(function (wrap) {
   const search = wrap.querySelector('.filter-search');
   const buttons = Array.from(wrap.querySelectorAll('.filter-btn'));
-  const rows = Array.from(wrap.querySelectorAll('tbody tr'));
+  const rows = Array.from(
+    wrap.querySelectorAll('tbody tr:not(.status-heading)'));
+  const headings = Array.from(wrap.querySelectorAll('tr.status-heading'));
   const empty = wrap.querySelector('.filter-empty');
   let category = 'all';
+  let status = 'all';
 
   function apply() {
     const query = search ? search.value.trim().toLowerCase() : '';
     let shown = 0;
     rows.forEach(function (row) {
       const inCategory = category === 'all' || row.dataset.category === category;
+      const inStatus = status === 'all' || row.dataset.status === status;
       const matches = query === '' || row.textContent.toLowerCase().includes(query);
-      const show = inCategory && matches;
+      const show = inCategory && inStatus && matches;
       row.hidden = !show;
       if (show) shown++;
+    });
+    headings.forEach(function (heading) {
+      const group = heading.closest('tbody');
+      heading.hidden = !Array.from(group.querySelectorAll('tr:not(.status-heading)'))
+        .some(function (row) { return !row.hidden; });
     });
     if (empty) empty.hidden = shown !== 0;
   }
@@ -26,9 +37,12 @@ document.querySelectorAll('.filter-table-wrap').forEach(function (wrap) {
   if (search) search.addEventListener('input', apply);
   buttons.forEach(function (button) {
     button.addEventListener('click', function () {
-      buttons.forEach(b => b.classList.remove('is-active'));
+      const key = button.dataset.status !== undefined ? 'status' : 'category';
+      buttons.filter(b => (b.dataset.status !== undefined) === (key === 'status'))
+        .forEach(b => b.classList.remove('is-active'));
       button.classList.add('is-active');
-      category = button.dataset.category;
+      if (key === 'status') status = button.dataset.status;
+      else category = button.dataset.category;
       apply();
     });
   });
