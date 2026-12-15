@@ -5,7 +5,7 @@ toc: false
 page-layout: full
 listing:
   - id: packages-table
-    contents: [packages.yml, releases.yml, built-on.yml]
+    contents: [packages.yml, releases.yml, built-on.yml, stats.yml]
     template: _packages-table.ejs.md
     sort: false
     sort-ui: false
