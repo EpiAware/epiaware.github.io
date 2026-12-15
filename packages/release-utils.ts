@@ -173,3 +173,38 @@ export const dependentName = (path: string): string | null => {
   const m = path.match(/(?:^|\/)([^/]+)\/(?:Weak)?Deps\.toml$/);
   return m ? m[1] : null;
 };
+
+// Counts of timestamps by month, as "YYYY-MM" keys in date order, for the
+// stars and releases over time charts.
+export function monthCounts(
+  stamps: Array<string | null | undefined>,
+): Record<string, number> {
+  const counts = new Map<string, number>();
+  for (const stamp of stamps) {
+    const month = String(stamp ?? "").slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(month)) continue;
+    counts.set(month, (counts.get(month) ?? 0) + 1);
+  }
+  return Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b)));
+}
+
+// GitHub code search query for files that load a Julia package, leaving out
+// its own organisation, whose tests and docs would otherwise dominate.
+export const mentionsQuery = (name: string, owner: string) =>
+  `"using ${name}" -org:${owner}`;
+
+// Logins of people among a repository's contributors, in GitHub's order.
+export const people = (
+  users: Array<{ login?: string; type?: string }>,
+): string[] => users.filter(isPerson).map((u) => u.login!);
+
+// Years from a repository's creation to its latest push, or 0 if either
+// date is missing.
+export function yearsActive(
+  created: string | null | undefined,
+  pushed: string | null | undefined,
+): number {
+  if (!created || !pushed) return 0;
+  const days = (Date.parse(pushed) - Date.parse(created)) / 864e5;
+  return Number.isFinite(days) ? Math.max(0, days / 365.25) : 0;
+}

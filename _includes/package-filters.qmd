@@ -1,0 +1,353 @@
+```{=html}
+<script>
+// Filters, totals and charts over time for the packages page.
+// Adapted from the software page of samabbott.co.uk
+// (github.com/seabbs/seabbs.github.io, _includes/filter.html, MIT licence,
+// copyright (c) 2021 Sam Abbott).
+//
+// Each select.filter-select names the item data attribute it filters on in
+// data-filter-key. An item matches if the attribute, split on spaces,
+// contains the selected value. data-filter-param names a URL query
+// parameter that preselects a value, e.g. packages/?status=maturing, or
+// several for a multi-select, e.g. ?with=seabbs,samuelbrand1. A
+// .filter-group hides when none of its items are shown.
+// Quarto's listing script reads window["quarto-listings"] when the page
+// opens with a hash, e.g. a section link, but custom listing templates never
+// set it, so it would throw.
+window["quarto-listings"] ??= {};
+
+document.querySelectorAll(".filter-wrap").forEach((wrap) => {
+  const search = wrap.querySelector(".filter-search");
+  const groups = [...wrap.querySelectorAll(".filter-select")];
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  const blocks = [...wrap.querySelectorAll(".filter-group")];
+  const count = wrap.querySelector(".filter-count");
+  const empty = wrap.querySelector(".filter-empty");
+  const noun = wrap.dataset.filterNoun || "item";
+  const plural = `${noun}s`;
+  // Each select holds a list of chosen values. Single filters hold one value
+  // or none. A select with data-filter-multi adds each pick to its list,
+  // shows it as a removable chip, and items must match every pick.
+  const selected = new Map(groups.map((group) => [group, []]));
+
+  const apply = () => {
+    const query = search ? search.value.trim().toLowerCase() : "";
+    let shown = 0;
+    for (const item of items) {
+      const inGroups = groups.every((group) => {
+        const raw = item.dataset[group.dataset.filterKey] || "";
+        const has = (value) => raw === value || raw.split(" ").includes(value);
+        return selected.get(group).every(has);
+      });
+      const matches = query === "" ||
+        item.textContent.toLowerCase().includes(query);
+      item.hidden = !(inGroups && matches);
+      if (!item.hidden) shown++;
+    }
+    for (const block of blocks) {
+      block.hidden = !block.querySelector(".filter-item:not([hidden])");
+    }
+    if (count) {
+      count.textContent = shown === items.length ?
+        `${shown} ${plural}` : `${shown} of ${items.length} ${plural}`;
+    }
+    // Totals marked data-total sum that attribute over the items shown, and
+    // their tile hides at zero. Ones marked data-total-unfiltered cannot be
+    // split by item, so they only show when nothing is filtered out.
+    for (const el of wrap.querySelectorAll("[data-total]")) {
+      const key = el.dataset.total;
+      const n = items.reduce((sum, item) =>
+        sum + (item.hidden ? 0 : Number(item.dataset[key]) || 0), 0);
+      el.textContent = n.toLocaleString("en-GB");
+      (el.closest(".impact-tile") || el).hidden = n === 0;
+    }
+    for (const el of wrap.querySelectorAll("[data-total-unfiltered]")) {
+      el.hidden = shown !== items.length;
+    }
+    wrap.dispatchEvent(new CustomEvent("filter-change"));
+    // Keep the address in step with the filters, so a filtered view can be
+    // shared. Other query parameters and the hash are left alone.
+    const url = new URLSearchParams(window.location.search);
+    for (const group of groups) {
+      const param = group.dataset.filterParam;
+      if (!param) continue;
+      const values = selected.get(group);
+      if (values.length) url.set(param, values.join(","));
+      else url.delete(param);
+    }
+    if (search && search.dataset.filterParam) {
+      if (query) url.set(search.dataset.filterParam, search.value.trim());
+      else url.delete(search.dataset.filterParam);
+    }
+    const qs = url.toString().replace(/%2C/g, ",");
+    history.replaceState(history.state, "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    if (empty) empty.hidden = shown !== 0;
+  };
+
+  // Chips for a multi-select, each removing its pick when clicked.
+  const drawChips = (group) => {
+    const box = group.nextElementSibling;
+    box.replaceChildren();
+    const first = group.options[0];
+    first.dataset.label ??= first.textContent;
+    first.textContent = selected.get(group).length ?
+      "Add another" : first.dataset.label;
+    for (const value of selected.get(group)) {
+      const option = [...group.options].find((o) => o.value === value);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "filter-chip";
+      const label = option ?
+        option.textContent.replace(/ \(\d+\)$/, "") : value;
+      chip.textContent = `${label} ×`;
+      chip.setAttribute("aria-label", `Remove ${label}`);
+      chip.addEventListener("click", () => {
+        selected.set(group, selected.get(group).filter((v) => v !== value));
+        drawChips(group);
+        apply();
+      });
+      box.append(chip);
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  for (const group of groups) {
+    const param = group.dataset.filterParam;
+    const values = [...group.options].map((o) => o.value);
+    const asked = param && params.has(param) ?
+      params.get(param).split(",")
+        .filter((v) => values.includes(v) && v !== "all") : [];
+    if ("filterMulti" in group.dataset) {
+      const box = document.createElement("div");
+      box.className = "filter-chips";
+      group.after(box);
+      selected.set(group, asked);
+      drawChips(group);
+      group.addEventListener("change", () => {
+        const value = group.value;
+        if (value !== "all" && !selected.get(group).includes(value)) {
+          selected.set(group, [...selected.get(group), value]);
+          drawChips(group);
+        }
+        group.value = "all";
+        apply();
+      });
+      continue;
+    }
+    if (asked.length) group.value = asked[0];
+    selected.set(group, group.value === "all" ? [] : [group.value]);
+    group.addEventListener("change", () => {
+      selected.set(group, group.value === "all" ? [] : [group.value]);
+      apply();
+    });
+  }
+  if (search) {
+    const param = search.dataset.filterParam;
+    if (param && params.has(param)) search.value = params.get(param);
+    search.addEventListener("input", apply);
+  }
+  // Charts listen for filter-change, so draw once they are set up.
+  queueMicrotask(apply);
+});
+
+// Charts of totals over time add up the monthly counts of the items shown
+// (data-<series>-months="YYYY-MM:n ...") and draw the running total as a
+// line. The y-axis rescales to the items shown, with labelled gridlines so
+// the change of scale is visible. Hovering shows the total at that month.
+document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
+  const d = chart.dataset;
+  const from = Number(d.from), to = Number(d.to);
+  const x0 = Number(d.x0), x1 = Number(d.x1);
+  const y0 = Number(d.y0), y1 = Number(d.y1);
+  const n = to - from + 1;
+  const monthIndex = (m) => {
+    const [y, mo] = m.split("-").map(Number);
+    return y * 12 + mo - 1;
+  };
+  const items = [...wrap.querySelectorAll(".filter-item")].map((item) => ({
+    item,
+    months: (item.dataset[`${d.series}Months`] || "").split(" ")
+      .filter(Boolean)
+      .map((pair) => pair.split(":"))
+      .map(([m, c]) => [monthIndex(m) - from, Number(c)]),
+  }));
+  const line = chart.querySelector(".stars-line");
+  const area = chart.querySelector(".stars-area");
+  const svgNS = "http://www.w3.org/2000/svg";
+  const make = (tag, cls) => {
+    const el = document.createElementNS(svgNS, tag);
+    el.setAttribute("class", cls);
+    return el;
+  };
+  const grid = make("g", "stars-grid");
+  chart.insertBefore(grid, area);
+  const dot = make("circle", "stars-dot");
+  dot.setAttribute("r", 3);
+  const tip = make("text", "stars-tip");
+  dot.style.display = tip.style.display = "none";
+  chart.append(dot, tip);
+  // Gridlines at round values, labelled compactly.
+  const niceStep = (top) => {
+    const raw = top / 3;
+    const p = 10 ** Math.floor(Math.log10(raw));
+    return [1, 2, 2.5, 5, 10].map((m) => m * p).find((step) => step >= raw);
+  };
+  const short = (v) => v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` :
+    v >= 1e3 ? `${+(v / 1e3).toFixed(1)}k` : String(v);
+  const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
+  const totalEl = chart.closest(".time-panel").querySelector(".series-total");
+  const unit = (v) => v === 1 ? totalEl.dataset.one : totalEl.dataset.many;
+  const monthName = (i) => new Date(Date.UTC(Math.floor((from + i) / 12),
+    (from + i) % 12)).toLocaleDateString("en-GB",
+    { month: "short", year: "numeric", timeZone: "UTC" });
+  let running = [];
+  let y = (v) => v;
+  const redraw = () => {
+    const perMonth = new Array(n).fill(0);
+    for (const { item, months } of items) {
+      if (item.hidden) continue;
+      for (const [i, c] of months) if (i >= 0 && i < n) perMonth[i] += c;
+    }
+    let sum = 0;
+    running = perMonth.map((c) => (sum += c));
+    const total = running[n - 1] || 0;
+    const step = total >= 2 ? niceStep(total) : 1;
+    const max = Math.max(1, total, step);
+    y = (v) => y1 - (v / max) * (y1 - y0);
+    grid.replaceChildren();
+    for (let v = step; v <= max; v += step) {
+      const rule = make("line", "stars-rule");
+      rule.setAttribute("x1", x0); rule.setAttribute("x2", x1);
+      rule.setAttribute("y1", y(v)); rule.setAttribute("y2", y(v));
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", x0 + 2); label.setAttribute("y", y(v) - 2);
+      label.textContent = short(v);
+      grid.append(rule, label);
+    }
+    const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    line.setAttribute("d", `M${points.join("L")}`);
+    area.setAttribute("d",
+      `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
+    totalEl.textContent = total.toLocaleString("en-GB");
+    line.querySelector("title").textContent =
+      `${total.toLocaleString("en-GB")} ${unit(total)} for the packages shown`;
+  };
+  // Hover: mark the month under the pointer with its running total.
+  chart.addEventListener("pointermove", (e) => {
+    const box = chart.getBoundingClientRect();
+    const vx = ((e.clientX - box.left) / box.width) * chart.viewBox.baseVal.width;
+    const i = Math.min(n - 1, Math.max(0,
+      Math.round(((vx - x0) / (x1 - x0)) * (n - 1))));
+    const v = running[i] || 0;
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(v));
+    tip.textContent = `${monthName(i)}: ${v.toLocaleString("en-GB")} ${unit(v)}`;
+    const right = x(i) > (x0 + x1) / 2;
+    tip.setAttribute("x", right ? x(i) - 6 : x(i) + 6);
+    tip.setAttribute("y", y0 + 8);
+    tip.setAttribute("text-anchor", right ? "end" : "start");
+    dot.style.display = tip.style.display = "";
+  });
+  chart.addEventListener("pointerleave", () => {
+    dot.style.display = tip.style.display = "none";
+  });
+  wrap.addEventListener("filter-change", redraw);
+});
+
+// The jump bar under the filters links to each section. Its counts follow
+// the filters, sections with nothing shown are dimmed, and the address
+// hash follows the section in view, so a section can be linked.
+document.querySelectorAll(".section-bar").forEach((bar) => {
+  const wrap = bar.closest(".filter-wrap");
+  // Stick below the site navbar, whose height changes with the layout.
+  const navbar = document.querySelector("nav.navbar");
+  const fit = () => document.documentElement.style.setProperty(
+    "--epi-navbar-h", `${navbar ? navbar.offsetHeight : 0}px`);
+  fit();
+  window.addEventListener("resize", fit);
+  const links = [...bar.querySelectorAll("a")];
+  const count = () => {
+    for (const el of bar.querySelectorAll("[data-count]")) {
+      const key = el.dataset.count;
+      const sel = key === "all" ? ".filter-item" :
+        `[data-section="${key}"] .filter-item`;
+      const n = [...wrap.querySelectorAll(sel)]
+        .filter((item) => !item.hidden).length;
+      el.textContent = n;
+      el.closest("a").classList.toggle("is-empty", n === 0);
+    }
+  };
+  wrap.addEventListener("filter-change", count);
+  // Read a.hash, not the href attribute, which the site may make absolute.
+  const mark = (id) => links.forEach((a) =>
+    a.classList.toggle("is-current", a.hash === `#${id}`));
+  const targets = links.map((a) =>
+    document.getElementById(a.hash.slice(1))).filter(Boolean);
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const line = bar.getBoundingClientRect().bottom + 32;
+      let current = null;
+      for (const t of targets) {
+        if (t.offsetParent !== null && t.getBoundingClientRect().top <= line) {
+          current = t.id;
+        }
+      }
+      mark(current);
+      const hash = current && current !== "packages-all" ? `#${current}` : "";
+      if (hash !== window.location.hash && (hash || window.location.hash)) {
+        history.replaceState(history.state, "",
+          `${window.location.pathname}${window.location.search}${hash}`);
+      }
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  bar.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (a) mark(a.hash.slice(1));
+  });
+});
+
+// Package tiles show their details in a pop-up on hover or keyboard focus.
+// Keep it on screen for tiles near the edge, and open it on tap.
+document.querySelectorAll(".sw-tile").forEach((tile) => {
+  const pop = tile.querySelector(".sw-pop");
+  const place = () => {
+    tile.style.setProperty("--shift", "0px");
+    const box = pop.getBoundingClientRect();
+    const margin = 8;
+    const width = document.documentElement.clientWidth;
+    let shift = 0;
+    if (box.right > width - margin) shift = width - margin - box.right;
+    if (box.left + shift < margin) shift = margin - box.left;
+    tile.style.setProperty("--shift", `${shift}px`);
+  };
+  tile.addEventListener("mouseenter", () => requestAnimationFrame(place));
+  tile.addEventListener("focusin", () => requestAnimationFrame(place));
+  tile.addEventListener("click", (e) => {
+    if (!e.target.closest("a")) tile.focus();
+  });
+  tile.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") tile.blur();
+  });
+});
+
+// Hide package logos that fail to load and show the initial instead.
+document.querySelectorAll(".sw-tile img.pkg-logo").forEach((img) => {
+  const swap = () => {
+    const blank = document.createElement("span");
+    blank.className = "pkg-logo blank";
+    blank.setAttribute("aria-hidden", "true");
+    blank.textContent = img.alt.charAt(0).toUpperCase();
+    img.replaceWith(blank);
+  };
+  if (img.complete && img.naturalWidth === 0) swap();
+  else img.addEventListener("error", swap);
+});
+</script>
+```

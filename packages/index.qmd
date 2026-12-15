@@ -23,8 +23,7 @@ include-in-header:
 
 Each package does one thing and combines with the others.
 Most extend Julia's [Distributions.jl](https://github.com/JuliaStats/Distributions.jl), so they share a common interface and compose cleanly.
-Package names link to their documentation.
-Below each description are links to the documentation, source, issues and release feed, with the latest release.
+Hover over, tab to or tap a package for its description, metrics, latest release and links.
 
 Status reflects where a package sits in its release cycle rather than a judgement of quality.
 [experimental]{.status-pill .status-experimental} is usable but not yet a registered release, so expect the API to change.
@@ -37,10 +36,14 @@ Want a package listed here?
 [Ask us to showcase it](https://github.com/EpiAware/epiaware.github.io/issues/new?template=showcase-package.yml), or [propose bringing it into EpiAware](https://github.com/EpiAware/epiaware.github.io/issues/new?template=bring-package.yml).
 Packages that use EpiAware are listed under [Built on EpiAware](#built-on-epiaware).
 
+Filter by category, status, contributor, or the year a package started or was last updated.
+The totals, and the charts of stars and releases over time, add up the packages shown.
+Hover over a number to see what it counts.
+
 ::: {#packages-table}
 :::
 
-{{< include ../_includes/filter-table.qmd >}}
+{{< include ../_includes/package-filters.qmd >}}
 
 ## Built on EpiAware {#built-on-epiaware}
 
