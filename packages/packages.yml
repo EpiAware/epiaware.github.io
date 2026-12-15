@@ -75,6 +75,11 @@
   docs: https://github.com/EpiAware/GenerationTime.jl
   category: distributions
   description: Generation time and serial interval distributions for infectious disease modelling, built from Distributions.jl objects.
+- name: ReproductionNumber.jl
+  repo: EpiAware/ReproductionNumber.jl
+  docs: https://github.com/EpiAware/ReproductionNumber.jl
+  category: distributions
+  description: Reproduction numbers from growth rates, incidence and offspring data, through one function.
 - name: EpiAwarePackageTools.jl
   repo: EpiAware/EpiAwarePackageTools.jl
   docs: https://epiawarepackagetools.epiaware.org/dev/
