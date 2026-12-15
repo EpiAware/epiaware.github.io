@@ -70,6 +70,11 @@
   docs: https://github.com/EpiAware/DistributionsInference.jl
   category: distributions
   description: "A PPL-neutral fit protocol and log-density engine: any object that names its own parameters becomes fittable, with Turing.jl, Bijectors, and FlexiChains readback layered on as extensions rather than requirements."
+- name: GenerationTime.jl
+  repo: EpiAware/GenerationTime.jl
+  docs: https://github.com/EpiAware/GenerationTime.jl
+  category: distributions
+  description: Generation time and serial interval distributions for infectious disease modelling, built from Distributions.jl objects.
 - name: EpiAwarePackageTools.jl
   repo: EpiAware/EpiAwarePackageTools.jl
   docs: https://epiawarepackagetools.epiaware.org/dev/
