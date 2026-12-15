@@ -4,13 +4,18 @@
 // EPIAWARE_REFRESH_PACKAGES=1, and never fails the build (see README.md).
 
 import {
+  dependentName,
   displayDate,
   esc,
   highestTag,
+  installRow,
+  isPerson,
   latestLive,
   registryName,
+  requestColumns,
   slug,
   statusOf,
+  TarReader,
 } from "./release-utils.ts";
 
 // Imported in main() so a failed import falls back to the snapshot.
@@ -19,6 +24,8 @@ let parseToml: (text: string) => Record<string, unknown>;
 
 const DIR = "packages";
 const SNAPSHOT = `${DIR}/releases.yml`;
+// Totals across packages, read by the packages page and the org profile.
+const STATS = `${DIR}/stats.yml`;
 const SITE = "https://epiaware.org";
 const TIMEOUT_MS = 15000;
 const FEED_LIMIT = 50;
@@ -51,6 +58,13 @@ interface Entry {
   feed: string | null;
   checked: string | null;
   checked_display: string | null;
+  // Impact stats, kept from the last refresh that reached each source.
+  stars?: number;
+  created?: string;
+  releases_count?: number;
+  people?: number;
+  installs?: number;
+  dependents?: number;
 }
 
 interface FeedItem {
@@ -74,7 +88,11 @@ const refresh = Deno.env.get("EPIAWARE_REFRESH_PACKAGES") === "1" ||
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function get(url: string, accept?: string): Promise<Response | null> {
+async function get(
+  url: string,
+  accept?: string,
+  timeout = TIMEOUT_MS,
+): Promise<Response | null> {
   const headers: Record<string, string> = { "User-Agent": "epiaware-site" };
   if (accept) headers["Accept"] = accept;
   if (token && url.startsWith("https://api.github.com/")) {
@@ -84,7 +102,7 @@ async function get(url: string, accept?: string): Promise<Response | null> {
   try {
     res = await fetch(url, {
       headers,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     });
   } catch (err) {
     throw new NetworkError(`${url}: ${err}`);
@@ -230,6 +248,178 @@ ${built}${body}</channel>
 `;
 }
 
+// Impact stats -------------------------------------------------------------
+
+// Stars and creation date of a repository.
+async function repoInfo(repo: string) {
+  const info = await getJson(`https://api.github.com/repos/${repo}`);
+  return {
+    stars: Number(info?.stargazers_count ?? 0),
+    created: info?.created_at ? String(info.created_at).slice(0, 10) : undefined,
+  };
+}
+
+// People, not bots, who opened an issue or pull request on a repository.
+async function repoPeople(repo: string): Promise<Set<string>> {
+  const people = new Set<string>();
+  for (let page = 1; page <= 30; page++) {
+    const issues = await getJson(
+      `https://api.github.com/repos/${repo}/issues?state=all&per_page=100&page=${page}`,
+    ) as Array<{ user?: { login?: string; type?: string } }> | null;
+    if (!issues?.length) break;
+    for (const i of issues) {
+      if (isPerson(i.user)) people.add(i.user!.login!.toLowerCase());
+    }
+    if (issues.length < 100) break;
+  }
+  return people;
+}
+
+// UUID of a package in the General registry, or null if it is not registered.
+async function juliaUuid(pkg: Package): Promise<string | null> {
+  const bare = registryName(pkg);
+  const res = await get(
+    "https://raw.githubusercontent.com/JuliaRegistries/General/" +
+      `HEAD/${bare[0].toUpperCase()}/${bare}/Package.toml`,
+  );
+  if (!res) return null;
+  const uuid = parseToml(await res.text()).uuid;
+  return typeof uuid === "string" ? uuid : null;
+}
+
+// Lines of a gzipped text response, one at a time.
+async function* gzipLines(res: Response): AsyncGenerator<string> {
+  const text = res.body!
+    .pipeThrough(new DecompressionStream("gzip"))
+    .pipeThrough(new TextDecoderStream());
+  let rest = "";
+  for await (const chunk of text) {
+    const lines = (rest + chunk).split("\n");
+    rest = lines.pop() ?? "";
+    yield* lines;
+  }
+  if (rest) yield rest;
+}
+
+// Unique users of each package on the Julia package server, from its public
+// request logs, leaving out requests flagged as CI.
+async function installs(uuids: Set<string>): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  const res = await get(
+    "https://julialang-logs.s3.amazonaws.com/public_outputs/current/" +
+      "package_requests.csv.gz",
+    undefined,
+    300000,
+  );
+  if (!res) throw new Error("package_requests.csv.gz not found");
+  let cols: ReturnType<typeof requestColumns> | null = null;
+  for await (const line of gzipLines(res)) {
+    if (!cols) {
+      cols = requestColumns(line);
+      continue;
+    }
+    const row = installRow(line, cols, uuids);
+    if (row) counts.set(row[0], Math.max(counts.get(row[0]) ?? 0, row[1]));
+  }
+  return counts;
+}
+
+// General registry packages that list each UUID in their Deps.toml or
+// WeakDeps.toml, for any version, leaving out the packages in `own`.
+async function dependents(
+  uuids: Set<string>,
+  own: Set<string>,
+): Promise<Map<string, number>> {
+  const list = await get("https://pkg.julialang.org/registries", "text/plain");
+  const path = (await list!.text()).split("\n")
+    .find((l) => l.includes("23338594-aafe-5451-b93e-139f81909106"))?.trim();
+  if (!path) throw new Error("General registry not listed");
+  // The server redirects to a regional mirror, and the path is relative to it.
+  const res = await get(new URL(path, list!.url).href, undefined, 300000);
+  if (!res) throw new Error("General registry tarball not found");
+  const users = new Map<string, Set<string>>();
+  const reader = new TarReader((p) => dependentName(p) !== null);
+  const bytes = res.body!.pipeThrough(new DecompressionStream("gzip"));
+  for await (const chunk of bytes) {
+    for (const file of reader.push(chunk)) {
+      const name = dependentName(file.path)!;
+      if (own.has(name)) continue;
+      for (const uuid of uuids) {
+        if (!file.text.includes(uuid)) continue;
+        if (!users.has(uuid)) users.set(uuid, new Set());
+        users.get(uuid)!.add(name);
+      }
+    }
+  }
+  return new Map([...users].map(([u, s]) => [u, s.size]));
+}
+
+// Julia installs and dependents for each registered package. Either source
+// can fail on its own; then its last known values stay.
+async function addJuliaStats(packages: Package[], entries: Entry[]) {
+  const byUuid = new Map<string, Entry>();
+  for (const [i, pkg] of packages.entries()) {
+    const uuid = await juliaUuid(pkg).catch(() => null);
+    if (uuid) byUuid.set(uuid, entries[i]);
+  }
+  if (!byUuid.size) return;
+  const uuids = new Set(byUuid.keys());
+  try {
+    const counts = await installs(uuids);
+    for (const [uuid, entry] of byUuid) entry.installs = counts.get(uuid) ?? 0;
+  } catch (err) {
+    console.warn(`  Julia installs kept: ${(err as Error).message}`);
+  }
+  try {
+    const own = new Set(packages.map(registryName));
+    const counts = await dependents(uuids, own);
+    for (const [uuid, entry] of byUuid) {
+      entry.dependents = counts.get(uuid) ?? 0;
+    }
+  } catch (err) {
+    console.warn(`  dependents kept: ${(err as Error).message}`);
+  }
+}
+
+// Totals across packages for the packages page and the org profile README.
+// The people total is kept from the last complete count when some
+// repositories could not be read.
+async function writeStats(entries: Entry[], people: number | null) {
+  const previous = await Deno.readTextFile(STATS)
+    .then((t) => (JSON.parse(t) as Array<Record<string, unknown>>)[0])
+    .catch(() => null);
+  const sum = (key: keyof Entry) =>
+    entries.reduce((n, e) => n + (Number(e[key] ?? 0) || 0), 0);
+  const summary = {
+    "stats-summary": true,
+    updated: today(),
+    updated_display: displayDate(today()),
+    packages: entries.length,
+    stars: sum("stars"),
+    installs: sum("installs"),
+    releases: sum("releases_count"),
+    dependents: sum("dependents"),
+    people: people ?? Number(previous?.people ?? 0),
+    package_stats: entries.map((e) => ({
+      name: e["release-package"],
+      repo: e.repo,
+      status: e.status,
+      stars: e.stars ?? null,
+      installs: e.installs ?? null,
+      releases: e.releases_count ?? null,
+      dependents: e.dependents ?? null,
+      people: e.people ?? null,
+      created: e.created ?? null,
+    })),
+  };
+  const same = (a: unknown, b: unknown) =>
+    JSON.stringify({ ...(a as object), updated: 0, updated_display: 0 }) ===
+      JSON.stringify({ ...(b as object), updated: 0, updated_display: 0 });
+  if (previous && same(previous, summary)) return;
+  // JSON is valid YAML, so Quarto lists it and the org profile reads it.
+  await Deno.writeTextFile(STATS, JSON.stringify([summary], null, 2) + "\n");
+}
+
 // Main ---------------------------------------------------------------------
 
 // The last known values, or null if the snapshot exists but cannot be read,
@@ -267,6 +457,10 @@ async function main() {
   let complete = true;
   let fresh = 0;
   let reachable = refresh;
+  // Everyone who opened an issue or pull request on any package, counted
+  // once. A total from only some repositories would undercount.
+  const everyone = new Set<string>();
+  let peopleComplete = true;
 
   for (const pkg of packages) {
     const base: Entry = previous.get(pkg.name) ?? {
@@ -282,6 +476,7 @@ async function main() {
     };
     if (!reachable) {
       complete = false;
+      peopleComplete = false;
       entries.push({ ...base, repo: pkg.repo });
       continue;
     }
@@ -309,6 +504,9 @@ async function main() {
           items.slice(0, FEED_LIMIT),
         ),
       );
+      const info = await repoInfo(pkg.repo);
+      const who = await repoPeople(pkg.repo);
+      who.forEach((p) => everyone.add(p));
       allItems.push(...items);
       entries.push({
         "release-package": pkg.name,
@@ -323,10 +521,17 @@ async function main() {
         feed,
         checked: today(),
         checked_display: displayDate(today()),
+        stars: info.stars,
+        created: info.created,
+        releases_count: items.length,
+        people: who.size,
+        installs: base.installs,
+        dependents: base.dependents,
       });
       fresh++;
     } catch (err) {
       complete = false;
+      peopleComplete = false;
       if (err instanceof NetworkError) reachable = false;
       console.warn(
         `  could not refresh ${pkg.name}: ${(err as Error).message}`,
@@ -334,6 +539,8 @@ async function main() {
       entries.push({ ...base, repo: pkg.repo });
     }
   }
+
+  if (reachable) await addJuliaStats(packages, entries);
 
   // The combined feed needs every package, so only rewrite it when all
   // refreshed. Otherwise the last complete copy stays.
@@ -348,6 +555,10 @@ async function main() {
         allItems.slice(0, FEED_LIMIT),
       ),
     );
+  }
+
+  if (snapshot) {
+    await writeStats(entries, peopleComplete ? everyone.size : null);
   }
 
   // JSON is valid YAML, and Quarto listings read .yml files.
@@ -365,9 +576,13 @@ async function main() {
   );
 }
 
-try {
-  await main();
-} catch (err) {
-  // Never fail the build over release data.
-  console.warn(`Package releases: skipped (${(err as Error).message}).`);
+if (import.meta.main) {
+  try {
+    await main();
+  } catch (err) {
+    // Never fail the build over release data.
+    console.warn(`Package releases: skipped (${(err as Error).message}).`);
+  }
 }
+
+export { dependents, installs };

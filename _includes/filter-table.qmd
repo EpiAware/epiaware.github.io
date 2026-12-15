@@ -5,6 +5,8 @@
 // data-category, and this handles search and category filtering. Rows may
 // also carry a data-status, filtered by buttons with data-status, and a
 // tbody may open with a .status-heading row, shown while its group has rows.
+// Elements with data-sum show the total of that data attribute over the
+// rows shown.
 document.querySelectorAll('.filter-table-wrap').forEach(function (wrap) {
   const search = wrap.querySelector('.filter-search');
   const buttons = Array.from(wrap.querySelectorAll('.filter-btn'));
@@ -30,6 +32,13 @@ document.querySelectorAll('.filter-table-wrap').forEach(function (wrap) {
       const group = heading.closest('tbody');
       heading.hidden = !Array.from(group.querySelectorAll('tr:not(.status-heading)'))
         .some(function (row) { return !row.hidden; });
+    });
+    // Totals tiles (data-sum) add up a data attribute of the rows shown.
+    wrap.querySelectorAll('[data-sum]').forEach(function (tile) {
+      const key = tile.dataset.sum;
+      const total = rows.filter(function (row) { return !row.hidden; })
+        .reduce(function (n, row) { return n + (Number(row.dataset[key]) || 0); }, 0);
+      tile.textContent = total.toLocaleString('en-GB');
     });
     if (empty) empty.hidden = shown !== 0;
   }

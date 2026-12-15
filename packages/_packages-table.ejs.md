@@ -29,6 +29,25 @@ for (const ext of items.filter((item) => item["part-of"] !== undefined)) {
   }
 }
 const extSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+// Impact totals written by fetch-releases.ts to stats.yml. The tiles add up
+// the packages shown, so they follow the filters, except people, which is a
+// count of everyone across all packages.
+const stats = items.find((item) => item["stats-summary"]) ?? null;
+const fmt = (n) => Number(n).toLocaleString("en-GB");
+const tiles = stats ? [
+  { key: "stars", label: "GitHub stars" },
+  { key: "installs", label: "Julia installs" },
+  { key: "releases", label: "releases" },
+  { key: "dependents", label: "packages depend on ours" },
+].filter((t) => stats[t.key]) : [];
+const statsLine = (info) => [
+  info.stars ? `★ ${fmt(info.stars)}` : null,
+  info.installs ? `${fmt(info.installs)} installs` : null,
+  info.releases_count ? `${fmt(info.releases_count)} ${info.releases_count === 1 ? "release" : "releases"}` : null,
+  info.dependents ? `used by ${fmt(info.dependents)}` : null,
+  info.people ? `${fmt(info.people)} ${info.people === 1 ? "person" : "people"}` : null,
+  info.created ? `since ${String(info.created).slice(0, 4)}` : null,
+].filter(Boolean);
 const categories = [...new Set(packages.map((pkg) => pkg.category))];
 const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 // Packages are grouped by release status, most settled first. The line under
@@ -54,6 +73,17 @@ const groups = statusOrder
 
 ```{=html}
 <div class="filter-table-wrap">
+<% if (tiles.length) { %>
+<div class="impact-tiles">
+<% for (const t of tiles) { %>
+  <div class="impact-tile"><span class="impact-n" data-sum="<%= t.key %>"><%= fmt(stats[t.key]) %></span><span class="impact-l"><%= t.label %></span></div>
+<% } %>
+<% if (stats.people) { %>
+  <div class="impact-tile"><span class="impact-n"><%= fmt(stats.people) %></span><span class="impact-l">people opened issues or pull requests</span></div>
+<% } %>
+</div>
+<p class="impact-note">Totals for the packages shown, so they follow the filters; people counts everyone across all packages. Installs are unique users of the Julia package server, leaving out CI. Packages depending on ours are other General registry packages. Updated <time datetime="<%= stats.updated %>"><%= stats.updated_display %></time>.</p>
+<% } %>
 <div class="filter-controls">
   <input type="search" class="filter-search"
          placeholder="Search packages" aria-label="Search packages">
@@ -83,7 +113,7 @@ const groups = statusOrder
   const repo = `https://github.com/${pkg.repo}`;
   const line = releaseLine(info);
 %>
-    <tr data-category="<%= pkg.category %>" data-status="<%= status %>">
+    <tr data-category="<%= pkg.category %>" data-status="<%= status %>" data-stars="<%= info.stars ?? 0 %>" data-installs="<%= info.installs ?? 0 %>" data-releases="<%= info.releases_count ?? 0 %>" data-dependents="<%= info.dependents ?? 0 %>">
       <td class="data-name">
         <span class="package-logo"><% if (info.logo) { %><img src="<%= info.logo %>" alt="" loading="lazy"><% } %></span>
         <a href="<%= pkg.docs %>"><%= pkg.name %></a>
@@ -92,6 +122,7 @@ const groups = statusOrder
       <td>
         <%= pkg.description %>
         <div class="package-status-line"><%= statusLine[status] %></div>
+        <% const line2 = statsLine(info); if (line2.length) { %><div class="package-stats"><%= line2.join(" · ") %></div><% } %>
         <div class="package-meta">
           <span class="package-links">
             <a href="<%= pkg.docs %>" aria-label="<%= pkg.name %> documentation">Docs</a>

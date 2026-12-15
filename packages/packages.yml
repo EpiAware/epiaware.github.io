@@ -7,7 +7,8 @@
 #                the repository is not named `<Package>.jl`.
 #   repo         GitHub repository as owner/name.
 #   docs         Documentation URL. The package name links here.
-#   category     modelling, distributions or infrastructure (the page filters).
+#   category     modelling, distributions, evaluation or infrastructure
+#                (the page filters).
 #   description  One or two sentences for the packages page. HTML is allowed.
 #   core         true to show a card in the homepage "Core Packages" section.
 #   summary      Shorter text for the homepage card (core packages only).
@@ -80,6 +81,11 @@
   docs: https://github.com/EpiAware/ReproductionNumber.jl
   category: distributions
   description: Get reproduction numbers from growth rates, incidence and offspring data through one function.
+- name: ScoringRules.jl
+  repo: EpiAware/ScoringRules.jl
+  docs: https://epiaware.org/ScoringRules.jl/stable/
+  category: evaluation
+  description: Score probabilistic forecasts with proper scoring rules such as the CRPS and the log score.
 - name: EpiAwarePackageTools.jl
   repo: EpiAware/EpiAwarePackageTools.jl
   docs: https://epiawarepackagetools.epiaware.org/dev/

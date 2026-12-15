@@ -6,6 +6,7 @@ project:
   pre-render: packages/fetch-releases.ts
   resources:
     - packages/releases.xml
+    - packages/stats.yml
     - packages/feeds/*.xml
     - packages/logos/*.svg
 

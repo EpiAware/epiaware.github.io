@@ -1,0 +1,180 @@
+[
+  {
+    "stats-summary": true,
+    "updated": "2026-12-15",
+    "updated_display": "15 Dec 2026",
+    "packages": 15,
+    "stars": 0,
+    "installs": 0,
+    "releases": 0,
+    "dependents": 0,
+    "people": 0,
+    "package_stats": [
+      {
+        "name": "ComposableTuringIDModels.jl",
+        "repo": "EpiAware/ComposableTuringIDModels.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "ComposableRecurrences.jl",
+        "repo": "EpiAware/ComposableRecurrences.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "CensoredDistributions.jl",
+        "repo": "EpiAware/CensoredDistributions.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "ComposedDistributions.jl",
+        "repo": "EpiAware/ComposedDistributions.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "ConvolvedDistributions.jl",
+        "repo": "EpiAware/ConvolvedDistributions.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "ModifiedDistributions.jl",
+        "repo": "EpiAware/ModifiedDistributions.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "ReparameterisedDistributions.jl",
+        "repo": "EpiAware/ReparameterisedDistributions.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "LoweredDistributions.jl",
+        "repo": "EpiAware/LoweredDistributions.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "DistributionsInference.jl",
+        "repo": "EpiAware/DistributionsInference.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "GenerationTime.jl",
+        "repo": "EpiAware/GenerationTime.jl",
+        "status": null,
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "ReproductionNumber.jl",
+        "repo": "EpiAware/ReproductionNumber.jl",
+        "status": null,
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "ScoringRules.jl",
+        "repo": "EpiAware/ScoringRules.jl",
+        "status": null,
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "EpiAwarePackageTools.jl",
+        "repo": "EpiAware/EpiAwarePackageTools.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "EpiAwareADTools.jl",
+        "repo": "EpiAware/EpiAwareADTools.jl",
+        "status": "maturing",
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      },
+      {
+        "name": "EpiAware/skills",
+        "repo": "EpiAware/skills",
+        "status": null,
+        "stars": null,
+        "installs": null,
+        "releases": null,
+        "dependents": null,
+        "people": null,
+        "created": null
+      }
+    ]
+  }
+]

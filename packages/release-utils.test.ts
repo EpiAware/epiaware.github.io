@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
 import {
+  dependentName,
   displayDate,
   esc,
   highestTag,
+  installRow,
+  isPerson,
   latestLive,
   registryName,
+  requestColumns,
   semver,
   slug,
   statusOf,
+  TarReader,
 } from "./release-utils.ts";
 
 Deno.test("semver parses plain and v-prefixed versions only", () => {
@@ -82,4 +87,76 @@ Deno.test("registryName uses explicit package override or strips .jl", () => {
     registryName({ name: "EpiAware/skills", package: "EpiAwareSkills.jl" }),
     "EpiAwareSkills",
   );
+});
+
+Deno.test("isPerson leaves out bots and automation accounts", () => {
+  assert.equal(isPerson({ login: "seabbs", type: "User" }), true);
+  assert.equal(isPerson({ login: "dependabot[bot]", type: "Bot" }), false);
+  assert.equal(isPerson({ login: "github-actions", type: "User" }), false);
+  assert.equal(isPerson({ login: "Claude", type: "User" }), false);
+  assert.equal(isPerson(null), false);
+});
+
+Deno.test("installRow counts successful requests from people only", () => {
+  const cols = requestColumns(
+    '"package_uuid","status","client_type","request_addrs","date"',
+  );
+  const uuids = new Set(["u1"]);
+  assert.deepEqual(installRow("u1,200,user,42,x", cols, uuids), ["u1", 42]);
+  assert.deepEqual(installRow('"u1","302","user","7","x"', cols, uuids), [
+    "u1",
+    7,
+  ]);
+  assert.equal(installRow("u1,200,ci,42,x", cols, uuids), null);
+  assert.equal(installRow("u1,404,user,42,x", cols, uuids), null);
+  assert.equal(installRow("u2,200,user,42,x", cols, uuids), null);
+  assert.equal(installRow("u1,200,user", cols, uuids), null);
+  assert.throws(() => requestColumns("package_uuid,status"));
+});
+
+// A minimal ustar archive of the given files, as the registry tarball is.
+function tar(files: Record<string, string>): Uint8Array {
+  const enc = new TextEncoder();
+  const parts: Uint8Array[] = [];
+  for (const [name, text] of Object.entries(files)) {
+    const body = enc.encode(text);
+    const head = new Uint8Array(512);
+    head.set(enc.encode(name), 0);
+    head.set(enc.encode(body.length.toString(8).padStart(11, "0")), 124);
+    head.set(enc.encode("0"), 156);
+    parts.push(head, body, new Uint8Array((512 - body.length % 512) % 512));
+  }
+  parts.push(new Uint8Array(1024));
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+
+Deno.test("TarReader yields wanted files across chunk boundaries", () => {
+  const bytes = tar({
+    "A/Alpha/Deps.toml": "Foo = \"u1\"\n",
+    "A/Alpha/Package.toml": "name = \"Alpha\"\n",
+    "B/Beta/WeakDeps.toml": "Bar = \"u2\"\n",
+  });
+  const reader = new TarReader((p) => dependentName(p) !== null);
+  const seen: string[] = [];
+  for (let at = 0; at < bytes.length; at += 300) {
+    for (const f of reader.push(bytes.subarray(at, at + 300))) {
+      seen.push(`${f.path}=${f.text.trim()}`);
+    }
+  }
+  assert.deepEqual(seen, [
+    'A/Alpha/Deps.toml=Foo = "u1"',
+    'B/Beta/WeakDeps.toml=Bar = "u2"',
+  ]);
+});
+
+Deno.test("dependentName reads the package from a registry path", () => {
+  assert.equal(dependentName("C/CensoredDistributions/Deps.toml"), "CensoredDistributions");
+  assert.equal(dependentName("W/Wren/WeakDeps.toml"), "Wren");
+  assert.equal(dependentName("C/Foo/Package.toml"), null);
 });

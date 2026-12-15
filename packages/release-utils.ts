@@ -61,3 +61,115 @@ export const slug = (name: string) =>
 export const registryName = (
   pkg: { name: string; package?: string },
 ): string => (pkg.package ?? pkg.name).replace(/\.jl$/, "");
+
+// Impact stats --------------------------------------------------------------
+
+// Accounts that open issues or pull requests automatically. GitHub marks
+// most bots with type "Bot", but not all of them.
+const NOT_PEOPLE = new Set([
+  "claude",
+  "copilot",
+  "actions-user",
+  "github-actions",
+  "web-flow",
+  "dependabot",
+  "seabbs-bot",
+]);
+
+// Whether a GitHub user who opened an issue or pull request is a person.
+export const isPerson = (
+  user: { login?: string; type?: string } | null | undefined,
+): boolean => {
+  const login = user?.login?.toLowerCase();
+  if (!login || user?.type === "Bot" || login.endsWith("[bot]")) return false;
+  return !NOT_PEOPLE.has(login);
+};
+
+// Columns of the Julia package-server package_requests.csv used to count
+// installs, found by name so a reordered file still parses.
+export interface RequestColumns {
+  uuid: number;
+  status: number;
+  client: number;
+  addrs: number;
+  width: number;
+}
+
+const csvFields = (line: string) => line.replace(/"/g, "").split(",");
+
+export function requestColumns(header: string): RequestColumns {
+  const head = csvFields(header);
+  const col = (name: string) => {
+    const i = head.indexOf(name);
+    if (i < 0) throw new Error(`package_requests.csv has no ${name} column`);
+    return i;
+  };
+  return {
+    uuid: col("package_uuid"),
+    status: col("status"),
+    client: col("client_type"),
+    addrs: col("request_addrs"),
+    width: head.length,
+  };
+}
+
+// Unique users from one row of package_requests.csv, or null when the row is
+// for another package, failed, or came from CI rather than a person.
+export function installRow(
+  line: string,
+  cols: RequestColumns,
+  uuids: Set<string>,
+): [string, number] | null {
+  const f = csvFields(line);
+  if (f.length !== cols.width || !uuids.has(f[cols.uuid])) return null;
+  if (!["200", "302"].includes(f[cols.status])) return null;
+  if (f[cols.client] !== "user") return null;
+  const n = Number(f[cols.addrs]);
+  return Number.isFinite(n) ? [f[cols.uuid], n] : null;
+}
+
+// A tar archive read a chunk at a time, yielding the files a test accepts.
+// Only plain files are returned; the registry tarball has nothing else of use.
+export class TarReader {
+  #buf = new Uint8Array(0);
+  constructor(private wanted: (path: string) => boolean) {}
+
+  *push(chunk: Uint8Array): Generator<{ path: string; text: string }> {
+    const merged = new Uint8Array(this.#buf.length + chunk.length);
+    merged.set(this.#buf);
+    merged.set(chunk, this.#buf.length);
+    let at = 0;
+    const decoder = new TextDecoder();
+    while (merged.length - at >= 512) {
+      const head = merged.subarray(at, at + 512);
+      if (head.every((b) => b === 0)) {
+        at += 512;
+        continue;
+      }
+      const field = (from: number, len: number) =>
+        decoder.decode(head.subarray(from, from + len)).replace(/\0.*$/s, "");
+      const size = parseInt(field(124, 12).trim() || "0", 8);
+      const total = 512 + Math.ceil(size / 512) * 512;
+      if (merged.length - at < total) break;
+      const prefix = field(345, 155);
+      const name = field(0, 100);
+      const path = (prefix ? `${prefix}/${name}` : name).replace(/^\.\//, "");
+      const type = field(156, 1);
+      if ((type === "0" || type === "") && this.wanted(path)) {
+        yield {
+          path,
+          text: decoder.decode(merged.subarray(at + 512, at + 512 + size)),
+        };
+      }
+      at += total;
+    }
+    this.#buf = merged.slice(at);
+  }
+}
+
+// The registry package whose Deps.toml or WeakDeps.toml this is, from its
+// path in the General registry (for example "C/Foo/Deps.toml" -> "Foo").
+export const dependentName = (path: string): string | null => {
+  const m = path.match(/(?:^|\/)([^/]+)\/(?:Weak)?Deps\.toml$/);
+  return m ? m[1] : null;
+};
