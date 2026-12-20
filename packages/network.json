@@ -1,0 +1,542 @@
+{
+  "layers": [
+    {
+      "id": "tooling",
+      "name": "Tooling",
+      "colour": "#64748b",
+      "blurb": "Shared kit and automatic differentiation support."
+    },
+    {
+      "id": "building-blocks",
+      "name": "Building blocks",
+      "colour": "#0ea5e9",
+      "blurb": "Compute kernels and distributions that models are made from."
+    },
+    {
+      "id": "models",
+      "name": "Models and epi quantities",
+      "colour": "#8b5cf6",
+      "blurb": "Models and epidemiological quantities built from the blocks."
+    },
+    {
+      "id": "downstream",
+      "name": "Downstream users",
+      "colour": "#94a3b8",
+      "blurb": "Packages outside EpiAware that build on it."
+    }
+  ],
+  "tiers": [
+    {
+      "id": "supported",
+      "name": "Supported",
+      "blurb": "Full kit, registered, semantic versions and docs."
+    },
+    {
+      "id": "experimental",
+      "name": "Experimental",
+      "blurb": "In EpiAware with the kit, but the API may change."
+    },
+    {
+      "id": "one-off",
+      "name": "One-off",
+      "blurb": "Lives with its authors; no support from EpiAware."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "epiawarepackagetools-jl",
+      "name": "EpiAwarePackageTools.jl",
+      "julia": "EpiAwarePackageTools",
+      "layer": "tooling",
+      "tier": "supported",
+      "group": null,
+      "repo": "EpiAware/EpiAwarePackageTools.jl",
+      "docs": "https://epiawarepackagetools.epiaware.org/dev/",
+      "description": "Adopt and keep in step the shared CI, documentation, quality and AD checks across packages.",
+      "ideas": [
+        "Shared standards live in one kit, not in each package.",
+        "Packages stay in step by running update."
+      ],
+      "planned": false
+    },
+    {
+      "id": "epiawareadtools-jl",
+      "name": "EpiAwareADTools.jl",
+      "julia": "EpiAwareADTools",
+      "layer": "tooling",
+      "tier": "supported",
+      "group": null,
+      "repo": "EpiAware/EpiAwareADTools.jl",
+      "docs": "https://epiawareadtools.epiaware.org/dev/",
+      "description": "Make densities, CDFs and quantiles differentiable under ForwardDiff, ReverseDiff, Mooncake and Enzyme.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "composablerecurrences-jl",
+      "name": "ComposableRecurrences.jl",
+      "julia": "ComposableRecurrences",
+      "layer": "building-blocks",
+      "tier": "supported",
+      "group": "compute",
+      "repo": "EpiAware/ComposableRecurrences.jl",
+      "docs": "https://composablerecurrences.epiaware.org/dev/",
+      "description": "Write renewal, autoregressive and delay steps as composable, differentiable recurrences and convolutions.",
+      "ideas": [
+        "Differentiable, with CPU and GPU kernels as extensions."
+      ],
+      "planned": false
+    },
+    {
+      "id": "censoreddistributions-jl",
+      "name": "CensoredDistributions.jl",
+      "julia": "CensoredDistributions",
+      "layer": "building-blocks",
+      "tier": "supported",
+      "group": "distributions",
+      "repo": "EpiAware/CensoredDistributions.jl",
+      "docs": "https://censoreddistributions.epiaware.org/",
+      "description": "Account for primary event censoring, interval censoring and truncation when fitting epidemiological delay distributions.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "convolveddistributions-jl",
+      "name": "ConvolvedDistributions.jl",
+      "julia": "ConvolvedDistributions",
+      "layer": "building-blocks",
+      "tier": "supported",
+      "group": "distributions",
+      "repo": "EpiAware/ConvolvedDistributions.jl",
+      "docs": "https://convolveddistributions.epiaware.org/dev/",
+      "description": "Get the distribution of a sum of independent delays from any Distributions.jl distributions.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "composeddistributions-jl",
+      "name": "ComposedDistributions.jl",
+      "julia": "ComposedDistributions",
+      "layer": "building-blocks",
+      "tier": "supported",
+      "group": "distributions",
+      "repo": "EpiAware/ComposedDistributions.jl",
+      "docs": "https://composeddistributions.epiaware.org/dev/",
+      "description": "Compose distributions in sequence, in parallel or as competing risks into one distribution of a case's history.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "modifieddistributions-jl",
+      "name": "ModifiedDistributions.jl",
+      "julia": "ModifiedDistributions",
+      "layer": "building-blocks",
+      "tier": "supported",
+      "group": "distributions",
+      "repo": "EpiAware/ModifiedDistributions.jl",
+      "docs": "https://modifieddistributions.epiaware.org/dev/",
+      "description": "Rescale, weight, thin or transform a distribution while it keeps the full Distributions.jl interface.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "reparameteriseddistributions-jl",
+      "name": "ReparameterisedDistributions.jl",
+      "julia": "ReparameterisedDistributions",
+      "layer": "building-blocks",
+      "tier": "supported",
+      "group": "distributions",
+      "repo": "EpiAware/ReparameterisedDistributions.jl",
+      "docs": "https://reparameteriseddistributions.epiaware.org/dev/",
+      "description": "Specify a distribution by the parameters you know, such as a mean and standard deviation.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "lowereddistributions-jl",
+      "name": "LoweredDistributions.jl",
+      "julia": "LoweredDistributions",
+      "layer": "building-blocks",
+      "tier": "experimental",
+      "group": "distributions",
+      "repo": "EpiAware/LoweredDistributions.jl",
+      "docs": "https://lowereddistributions.epiaware.org/dev/",
+      "description": "Turn a distribution or event tree into a phase-type chain or Markov chain for dynamical models.",
+      "ideas": [
+        "Links to SciML, Catalyst and JumpProcesses models via extensions."
+      ],
+      "planned": false
+    },
+    {
+      "id": "distributionsinference-jl",
+      "name": "DistributionsInference.jl",
+      "julia": "DistributionsInference",
+      "layer": "building-blocks",
+      "tier": "experimental",
+      "group": "distributions",
+      "repo": "EpiAware/DistributionsInference.jl",
+      "docs": "https://distributionsinference.epiaware.org/dev/",
+      "description": "Fit any distribution or event tree with Turing, Wren or Optim from the same code.",
+      "ideas": [
+        "Turing, Optim, Wren and AdvancedMH back ends load as extensions."
+      ],
+      "planned": false
+    },
+    {
+      "id": "composableturingidmodels-jl",
+      "name": "ComposableTuringIDModels.jl",
+      "julia": "ComposableTuringIDModels",
+      "layer": "models",
+      "tier": "supported",
+      "group": "models",
+      "repo": "EpiAware/ComposableTuringIDModels.jl",
+      "docs": "https://composableturingidmodels.epiaware.org/dev/",
+      "description": "Build infectious disease models in Turing.jl from interchangeable infection, latent and observation components.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "composabletimeseries-jl",
+      "name": "ComposableTimeSeries.jl",
+      "julia": "ComposableTimeSeries",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "models",
+      "repo": "EpiAware/ComposableTimeSeries.jl",
+      "docs": "https://github.com/EpiAware/ComposableTimeSeries.jl",
+      "description": "Composable time series models built on ComposableRecurrences.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "planned-model-package-8",
+      "name": "Planned model package (#8)",
+      "julia": "Planned model package (#8)",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "models",
+      "repo": null,
+      "docs": null,
+      "description": "A planned model layer package; not started yet.",
+      "ideas": [],
+      "planned": true
+    },
+    {
+      "id": "generationtime-jl",
+      "name": "GenerationTime.jl",
+      "julia": "GenerationTime",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "epi",
+      "repo": "EpiAware/GenerationTime.jl",
+      "docs": "https://github.com/EpiAware/GenerationTime.jl",
+      "description": "Build generation time and serial interval distributions for infectious disease models from Distributions.jl objects.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "reproductionnumber-jl",
+      "name": "ReproductionNumber.jl",
+      "julia": "ReproductionNumber",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "epi",
+      "repo": "EpiAware/ReproductionNumber.jl",
+      "docs": "https://github.com/EpiAware/ReproductionNumber.jl",
+      "description": "Get reproduction numbers from growth rates, incidence and offspring data through one function.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "forecastbaselines-jl",
+      "name": "ForecastBaselines.jl",
+      "julia": "ForecastBaselines",
+      "layer": "downstream",
+      "tier": "one-off",
+      "group": null,
+      "repo": "epiforecasts/ForecastBaselines.jl",
+      "docs": "https://github.com/epiforecasts/ForecastBaselines.jl",
+      "description": "Baseline forecast models, from epiforecasts.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "episewer-jl",
+      "name": "EpiSewer.jl",
+      "julia": "EpiSewer",
+      "layer": "downstream",
+      "tier": "one-off",
+      "group": null,
+      "repo": "seabbs/EpiSewer.jl",
+      "docs": "https://samabbott.co.uk/EpiSewer.jl/dev/",
+      "description": "A Julia port of the EpiSewer wastewater model by Lison et al. It estimates transmission from wastewater concentrations, optionally with case counts, and every modelling choice is a swappable component.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "composableidmodelr",
+      "name": "composableIDModelR",
+      "julia": "composableIDModelR",
+      "layer": "downstream",
+      "tier": "one-off",
+      "group": null,
+      "repo": "sbfnk/composableIDModelR",
+      "docs": "https://sbfnk.github.io/composableIDModelR/",
+      "description": "An R interface to ComposableTuringIDModels.jl. Build a model in R from latent process, infection and observation components, and Julia simulates and fits it.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "epinow2-jl",
+      "name": "EpiNow2.jl",
+      "julia": "EpiNow2",
+      "layer": "downstream",
+      "tier": "one-off",
+      "group": null,
+      "repo": "sbfnk/EpiNow2.jl",
+      "docs": "https://github.com/sbfnk/EpiNow2.jl",
+      "description": "A Julia implementation of the EpiNow2 methodology for real-time Rt estimation, keeping the R package's interface and fitting with Turing.jl.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "epibranch-jl",
+      "name": "EpiBranch.jl",
+      "julia": "EpiBranch",
+      "layer": "downstream",
+      "tier": "one-off",
+      "group": null,
+      "repo": "epiforecasts/EpiBranch.jl",
+      "docs": "https://epiforecasts.io/EpiBranch.jl/dev/",
+      "description": "Branching process models for infectious disease epidemiology.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "nolimits-jl",
+      "name": "NoLimits.jl",
+      "julia": "NoLimits",
+      "layer": "downstream",
+      "tier": "one-off",
+      "group": null,
+      "repo": "manuhuth/NoLimits.jl",
+      "docs": "https://manuhuth.github.io/NoLimits.jl/",
+      "description": "Nonlinear mixed-effects models for longitudinal data, fitted with frequentist or Bayesian estimation. Its tutorials use CensoredDistributions.jl for interval-censored outcomes.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "distributionhazards-jl",
+      "name": "DistributionHazards.jl",
+      "julia": "DistributionHazards",
+      "layer": "downstream",
+      "tier": "one-off",
+      "group": null,
+      "repo": "sbfnk/DistributionHazards.jl",
+      "docs": "https://sbfnk.github.io/DistributionHazards.jl/dev/",
+      "description": "Hazard, cumulative hazard and survival functions for any Distributions.jl distribution, including censored ones.",
+      "ideas": [],
+      "planned": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "composablerecurrences-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "censoreddistributions-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "censoreddistributions-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "convolveddistributions-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "composeddistributions-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "composeddistributions-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "modifieddistributions-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "modifieddistributions-jl",
+      "to": "composeddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "modifieddistributions-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "reparameteriseddistributions-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "lowereddistributions-jl",
+      "to": "composeddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "lowereddistributions-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "distributionsinference-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "distributionsinference-jl",
+      "to": "composeddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "distributionsinference-jl",
+      "to": "modifieddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "composableturingidmodels-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "composabletimeseries-jl",
+      "to": "composablerecurrences-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "generationtime-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "generationtime-jl",
+      "to": "lowereddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "generationtime-jl",
+      "to": "reproductionnumber-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "reproductionnumber-jl",
+      "to": "composablerecurrences-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "reproductionnumber-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "reproductionnumber-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "reproductionnumber-jl",
+      "to": "lowereddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "episewer-jl",
+      "to": "composableturingidmodels-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "episewer-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "episewer-jl",
+      "to": "reparameteriseddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "composableidmodelr",
+      "to": "composableturingidmodels-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "epinow2-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "epibranch-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "epibranch-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "nolimits-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "distributionhazards-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    }
+  ]
+}

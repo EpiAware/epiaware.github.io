@@ -1,0 +1,24 @@
+---
+title: "Package network"
+description: "How the EpiAware packages depend on each other, by layer and support tier."
+toc: false
+page-layout: full
+---
+
+Each box is a package and each arrow points from a package to one it depends on.
+Packages sit in layers, with the lowest layer at the bottom.
+A package's hard dependencies should only point to its own layer or a lower one.
+Solid arrows are hard dependencies; dashed arrows are weak dependencies that load an extension.
+The box outline shows the support tier: solid for supported, dashed for experimental and dotted for one-off.
+Select a package to see what it is for, its key ideas and its links.
+
+```{=html}
+<div id="pkg-network" class="pkg-network" data-src="network.json">
+  <p>Loading the package network…</p>
+</div>
+<script src="network.js" defer></script>
+```
+
+Arrows come from each package's `Project.toml`, read when the site is built.
+Layers and tiers come from [`packages/ecosystem.yml`](https://github.com/EpiAware/epiaware.github.io/blob/main/packages/ecosystem.yml).
+See [all packages](index.qmd) for releases and metrics.

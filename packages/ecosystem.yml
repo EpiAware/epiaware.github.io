@@ -1,0 +1,144 @@
+# How the EpiAware packages fit together: the layer and support tier of
+# each package. The package network page (packages/network.qmd) reads this
+# file, and it is the proposed source of truth for both.
+#
+# Name, repository, docs link and description come from packages.yml, so
+# they are not repeated here. Dependencies are never written here:
+# packages/fetch-network.ts reads them from each package's Project.toml at
+# build time and saves them in packages/network.json.
+#
+# layers   Lowest first. A package's [deps] should only point to its own
+#          layer or one below it; the network marks any that point up.
+#   id, name, colour (hex, used in light and dark mode), blurb.
+# tiers    How much support a package gets.
+# packages
+#   name     As in packages.yml, or a display name for packages not there.
+#   layer    A layer id.
+#   tier     A tier id.
+#   group    Optional sub-group within a layer, used to order the nodes.
+#   ideas    Optional short key ideas, shown in the package card. Add what
+#            the description does not already say.
+#   Only for packages not in packages.yml:
+#   repo     GitHub repository as owner/name. Omit for planned packages.
+#   package  Julia package name, if not `name` without .jl.
+#   docs     Documentation URL.
+#   description  One sentence.
+#
+# Packages in built-on.yml join the downstream layer as one-offs without
+# being listed here; list one here to give it another layer or tier.
+
+layers:
+  - id: tooling
+    name: Tooling
+    colour: "#64748b"
+    blurb: Shared kit and automatic differentiation support.
+  - id: building-blocks
+    name: Building blocks
+    colour: "#0ea5e9"
+    blurb: Compute kernels and distributions that models are made from.
+  - id: models
+    name: Models and epi quantities
+    colour: "#8b5cf6"
+    blurb: Models and epidemiological quantities built from the blocks.
+  - id: downstream
+    name: Downstream users
+    colour: "#94a3b8"
+    blurb: Packages outside EpiAware that build on it.
+
+tiers:
+  - id: supported
+    name: Supported
+    blurb: Full kit, registered, semantic versions and docs.
+  - id: experimental
+    name: Experimental
+    blurb: In EpiAware with the kit, but the API may change.
+  - id: one-off
+    name: One-off
+    blurb: Lives with its authors; no support from EpiAware.
+
+packages:
+  # Tooling
+  - name: EpiAwarePackageTools.jl
+    layer: tooling
+    tier: supported
+    ideas:
+      - Shared standards live in one kit, not in each package.
+      - Packages stay in step by running update.
+  - name: EpiAwareADTools.jl
+    layer: tooling
+    tier: supported
+
+  # Building blocks
+  - name: ComposableRecurrences.jl
+    layer: building-blocks
+    tier: supported
+    group: compute
+    ideas:
+      - Differentiable, with CPU and GPU kernels as extensions.
+  - name: CensoredDistributions.jl
+    layer: building-blocks
+    tier: supported
+    group: distributions
+  - name: ConvolvedDistributions.jl
+    layer: building-blocks
+    tier: supported
+    group: distributions
+  - name: ComposedDistributions.jl
+    layer: building-blocks
+    tier: supported
+    group: distributions
+  - name: ModifiedDistributions.jl
+    layer: building-blocks
+    tier: supported
+    group: distributions
+  - name: ReparameterisedDistributions.jl
+    layer: building-blocks
+    tier: supported
+    group: distributions
+  - name: LoweredDistributions.jl
+    layer: building-blocks
+    tier: experimental
+    group: distributions
+    ideas:
+      - Links to SciML, Catalyst and JumpProcesses models via extensions.
+  - name: DistributionsInference.jl
+    layer: building-blocks
+    tier: experimental
+    group: distributions
+    ideas:
+      - Turing, Optim, Wren and AdvancedMH back ends load as extensions.
+
+  # Models and epi quantities
+  - name: ComposableTuringIDModels.jl
+    layer: models
+    tier: supported
+    group: models
+  - name: ComposableTimeSeries.jl
+    layer: models
+    tier: experimental
+    group: models
+    repo: EpiAware/ComposableTimeSeries.jl
+    docs: https://github.com/EpiAware/ComposableTimeSeries.jl
+    description: Composable time series models built on ComposableRecurrences.
+  - name: Planned model package (#8)
+    layer: models
+    tier: experimental
+    group: models
+    description: A planned model layer package; not started yet.
+  - name: GenerationTime.jl
+    layer: models
+    tier: experimental
+    group: epi
+  - name: ReproductionNumber.jl
+    layer: models
+    tier: experimental
+    group: epi
+
+  # Downstream users. Packages in built-on.yml are added here as one-offs
+  # unless listed with another tier.
+  - name: ForecastBaselines.jl
+    layer: downstream
+    tier: one-off
+    repo: epiforecasts/ForecastBaselines.jl
+    docs: https://github.com/epiforecasts/ForecastBaselines.jl
+    description: Baseline forecast models, from epiforecasts.

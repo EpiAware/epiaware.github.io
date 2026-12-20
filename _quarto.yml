@@ -1,10 +1,15 @@
 project:
   type: website
   output-dir: _site
-  # Fills in package status, releases, logos and feeds for packages/.
-  # See packages/fetch-releases.ts.
-  pre-render: packages/fetch-releases.ts
+  # Fills in package status, releases, logos and feeds for packages/, and
+  # the package network's edges. See packages/fetch-releases.ts and
+  # packages/fetch-network.ts.
+  pre-render:
+    - packages/fetch-releases.ts
+    - packages/fetch-network.ts
   resources:
+    - packages/network.json
+    - packages/network.js
     - packages/releases.xml
     - packages/stats.yml
     - packages/feeds/*.xml

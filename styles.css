@@ -888,3 +888,149 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   color: var(--epi-primary, #0f7c8f);
   text-decoration: underline;
 }
+
+/* Package network (packages/network.qmd, drawn by packages/network.js).
+   Text and lines use the theme's text colour, so the graph follows light
+   and dark mode; layer colours are tints that read on both. */
+.pkg-network {
+  --net-edge: #94a3b8;
+  --net-edge-on: #0f766e;
+  --net-up: #e11d48;
+  --net-card-bg: #f8fafc;
+  --net-card-border: #e2e8f0;
+  --net-node-under: #ffffff;
+  margin: 1.5rem 0;
+}
+body.quarto-dark .pkg-network {
+  --net-edge: #5b6b80;
+  --net-edge-on: #4fc9c0;
+  --net-up: #fb7185;
+  --net-card-bg: #151c24;
+  --net-card-border: #26303b;
+  --net-node-under: #0f141a;
+}
+.pkg-network-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .pkg-network-body { grid-template-columns: minmax(0, 1fr); }
+}
+/* The graph scrolls inside its box on narrow screens, not the page. */
+.pkg-network-graph { overflow-x: auto; }
+.pkg-network-graph svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  color: inherit;
+}
+.pkg-network .band-bg { fill-opacity: 0.07; }
+.pkg-network .band-label {
+  fill: currentColor;
+  opacity: 0.7;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.pkg-network .edge {
+  fill: none;
+  stroke: var(--net-edge);
+  stroke-width: 1.5;
+  transition: opacity 0.15s;
+}
+.pkg-network .edge.weak { stroke-dasharray: 5 4; stroke-width: 1.2; }
+.pkg-network .edge.upward { stroke: var(--net-up); }
+.pkg-network .edge.on { stroke: var(--net-edge-on); stroke-width: 2.2; }
+.pkg-network .edge-arrow { fill: var(--net-edge); }
+.pkg-network .edge-arrow.upward { fill: var(--net-up); }
+.pkg-network .edge-arrow.on { fill: var(--net-edge-on); }
+.pkg-network .node { cursor: pointer; outline: none; }
+.pkg-network .node-under { fill: var(--net-node-under); }
+.pkg-network .node-box {
+  fill-opacity: 0.14;
+  stroke-width: 2;
+}
+.pkg-network .tier-experimental .node-box { stroke-dasharray: 6 4; }
+.pkg-network .tier-one-off .node-box { stroke-dasharray: 2 4; stroke-linecap: round; }
+.pkg-network .planned .node-box { fill-opacity: 0; }
+.pkg-network .planned .node-label { font-style: italic; opacity: 0.75; }
+.pkg-network .node-label {
+  fill: currentColor;
+  font-size: 13px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.pkg-network .node:hover .node-box,
+.pkg-network .node:focus-visible .node-box,
+.pkg-network .node.selected .node-box {
+  fill-opacity: 0.32;
+  stroke-width: 3;
+}
+.pkg-network svg.focused .node:not(.on),
+.pkg-network svg.focused .edge:not(.on) { opacity: 0.25; }
+.pkg-network-card {
+  background: var(--net-card-bg);
+  border: 1px solid var(--net-card-border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  font-size: 0.92rem;
+}
+.pkg-network-card h5 { margin: 0 0 0.4rem; }
+.pkg-network-card h6 {
+  margin: 0.6rem 0 0.15rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.pkg-network-card p { margin-bottom: 0.4rem; }
+.pkg-network-card .card-hint { opacity: 0.75; margin: 0; }
+.pkg-network-card .card-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pkg-network-card .card-layer,
+.pkg-network-legend .legend-layer {
+  border-left: 0.7rem solid var(--layer);
+  padding-left: 0.4rem;
+}
+.pkg-network-card .card-tier { opacity: 0.8; }
+.pkg-network-card .card-ideas { padding-left: 1.1rem; margin-bottom: 0.4rem; }
+.pkg-network-card .card-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--bs-link-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pkg-network-card .card-links { display: flex; gap: 1rem; margin: 0.6rem 0 0; }
+.pkg-network-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+.pkg-network-legend .legend-tier::before,
+.pkg-network-legend .legend-edge::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}
+.pkg-network-legend .legend-tier::before {
+  width: 1.4rem;
+  height: 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+.pkg-network-legend .legend-tier.tier-experimental::before { border-style: dashed; }
+.pkg-network-legend .legend-tier.tier-one-off::before { border-style: dotted; }
+.pkg-network-legend .legend-edge::before {
+  width: 1.6rem;
+  border-top: 2px solid var(--net-edge);
+}
+.pkg-network-legend .legend-edge.weak::before { border-top-style: dashed; }
+.pkg-network-legend .legend-edge.upward::before { border-top-color: var(--net-up); }
