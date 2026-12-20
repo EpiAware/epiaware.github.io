@@ -30,6 +30,11 @@
   docs: https://composablerecurrences.epiaware.org/dev/
   category: modelling
   description: Write renewal, autoregressive and delay steps as composable, differentiable recurrences and convolutions.
+- name: ComposableTimeSeries.jl
+  repo: EpiAware/ComposableTimeSeries.jl
+  docs: https://github.com/EpiAware/ComposableTimeSeries.jl
+  category: modelling
+  description: Combine autoregressive, moving average, trend and seasonal blocks into time series models such as ARIMA.
 - name: CensoredDistributions.jl
   repo: EpiAware/CensoredDistributions.jl
   docs: https://censoreddistributions.epiaware.org/
