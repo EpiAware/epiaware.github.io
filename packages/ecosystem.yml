@@ -1,6 +1,7 @@
 # How the EpiAware packages fit together: the layer and support tier of
 # each package. The package network page (packages/network.qmd) reads this
-# file, and it is the proposed source of truth for both.
+# file, and it is the proposed source of truth for both. The layers and
+# tiers follow EpiAware/ProjectProposals#10, "How we organise the ecosystem".
 #
 # Name, repository, docs link and description come from packages.yml, so
 # they are not repeated here. Dependencies are never written here:

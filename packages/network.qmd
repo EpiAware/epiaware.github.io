@@ -21,4 +21,5 @@ Select a package to see what it is for, its key ideas and its links.
 
 Arrows come from each package's `Project.toml`, read when the site is built.
 Layers and tiers come from [`packages/ecosystem.yml`](https://github.com/EpiAware/epiaware.github.io/blob/main/packages/ecosystem.yml).
+They follow the proposal [How we organise the ecosystem](https://github.com/EpiAware/ProjectProposals/issues/10).
 See [all packages](index.qmd) for releases and metrics.
