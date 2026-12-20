@@ -266,7 +266,10 @@ const groups = statusOrder
   const shown = metrics(pkg, info);
 %>
   <article class="sw-tile filter-item" tabindex="0" id="pkg-<%= extSlug(pkg.name) %>" aria-label="<%= pkg.name %>" data-category="<%= pkg.category %>" data-status="<%= status %>" data-started="<%= yearOf(info.created) ?? "" %>" data-updated="<%= yearOf(info.pushed) ?? "" %>" data-collab="<%= collabOf(info) %>" data-stars="<%= info.stars ?? 0 %>" data-installs="<%= info.installs ?? 0 %>" data-releases="<%= info.releases_count ?? 0 %>" data-dependents="<%= info.dependents ?? 0 %>" data-mentions="<%= info.mentions ?? 0 %>" data-longstanding="<%= yearsActive(info) >= 3 ? 1 : 0 %>" data-stars-months="<%= monthData(info, "star_months") %>" data-releases-months="<%= monthData(info, "release_months") %>">
-<% if (info.logo) { %>
+<% if (info.logo && info.logo_dark) { %>
+    <img class="pkg-logo light-only" src="<%= info.logo %>" alt="<%= pkg.name %>" loading="lazy">
+    <img class="pkg-logo dark-only" src="<%= info.logo_dark %>" alt="<%= pkg.name %>" loading="lazy">
+<% } else if (info.logo) { %>
     <img class="pkg-logo" src="<%= info.logo %>" alt="<%= pkg.name %>" loading="lazy">
 <% } else { %>
     <span class="pkg-logo blank" aria-hidden="true"><%= pkg.name.charAt(0).toUpperCase() %></span>

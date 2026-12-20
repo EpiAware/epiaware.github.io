@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  darkLogoPath,
   dependentName,
   displayDate,
   esc,
@@ -79,6 +80,18 @@ Deno.test("slug turns package and repo names into safe filename stems", () => {
   );
   assert.equal(slug("EpiAware/skills"), "epiaware-skills");
   assert.equal(slug("  EpiAware / skills! "), "epiaware-skills");
+});
+
+Deno.test("darkLogoPath adds a -dark suffix before the extension", () => {
+  assert.equal(
+    darkLogoPath("docs/src/assets/logo.svg"),
+    "docs/src/assets/logo-dark.svg",
+  );
+  assert.equal(
+    darkLogoPath("assets/v1.2/mark.svg"),
+    "assets/v1.2/mark-dark.svg",
+  );
+  assert.equal(darkLogoPath("assets/logo"), "assets/logo-dark");
 });
 
 Deno.test("registryName uses explicit package override or strips .jl", () => {
