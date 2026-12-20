@@ -191,3 +191,10 @@ export function declaredEdges(
     layerOrder,
   );
 }
+
+// packages.yml entries that ecosystem.yml does not place, so the network
+// leaves them out.
+export function unplaced(eco: Ecosystem, site: SitePackage[]): string[] {
+  const placed = new Set(eco.packages.map((e) => e.name));
+  return site.map((p) => p.name).filter((n) => !placed.has(n));
+}

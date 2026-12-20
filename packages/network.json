@@ -348,14 +348,14 @@
     },
     {
       "from": "censoreddistributions-jl",
-      "to": "epiawareadtools-jl",
+      "to": "convolveddistributions-jl",
       "kind": "dep",
       "upward": false
     },
     {
       "from": "censoreddistributions-jl",
-      "to": "convolveddistributions-jl",
-      "kind": "weak",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
       "upward": false
     },
     {
@@ -377,6 +377,30 @@
       "upward": false
     },
     {
+      "from": "composeddistributions-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "composeddistributions-jl",
+      "to": "composablerecurrences-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "composeddistributions-jl",
+      "to": "lowereddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "modifieddistributions-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
       "from": "modifieddistributions-jl",
       "to": "epiawareadtools-jl",
       "kind": "dep",
@@ -384,13 +408,19 @@
     },
     {
       "from": "modifieddistributions-jl",
-      "to": "composeddistributions-jl",
+      "to": "censoreddistributions-jl",
       "kind": "weak",
       "upward": false
     },
     {
       "from": "modifieddistributions-jl",
-      "to": "convolveddistributions-jl",
+      "to": "composablerecurrences-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "modifieddistributions-jl",
+      "to": "composeddistributions-jl",
       "kind": "weak",
       "upward": false
     },
@@ -402,6 +432,18 @@
     },
     {
       "from": "lowereddistributions-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "lowereddistributions-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "lowereddistributions-jl",
       "to": "composeddistributions-jl",
       "kind": "weak",
       "upward": false
@@ -413,14 +455,32 @@
       "upward": false
     },
     {
-      "from": "distributionsinference-jl",
-      "to": "epiawareadtools-jl",
-      "kind": "dep",
+      "from": "lowereddistributions-jl",
+      "to": "modifieddistributions-jl",
+      "kind": "weak",
       "upward": false
     },
     {
       "from": "distributionsinference-jl",
       "to": "composeddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "distributionsinference-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "distributionsinference-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "distributionsinference-jl",
+      "to": "lowereddistributions-jl",
       "kind": "weak",
       "upward": false
     },

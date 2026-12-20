@@ -157,11 +157,15 @@
       t.textContent = band.layer.name;
     }
 
+    // Edges are hairlines until a package is selected or focused. Edges
+    // into the lowest layer, which nearly everything uses, are fainter still.
+    const lowest = net.layers[0]?.id;
     const edgeG = el("g", { class: "edges" }, svg);
     const edgeEls = net.edges.map((e) => {
+      const low = nodeOf.get(e.to)?.layer === lowest ? " to-lowest" : "";
       const p = el("path", {
         d: edgePath(pos.get(e.from), pos.get(e.to)),
-        class: `edge ${e.kind}${e.upward ? " upward" : ""}`,
+        class: `edge ${e.kind}${e.upward ? " upward" : ""}${low}`,
         "marker-end": `url(#pkg-net-${e.upward ? "arrow-up" : "arrow"})`,
       }, edgeG);
       return { e, p };
@@ -169,7 +173,8 @@
 
     const nodeG = el("g", { class: "nodes" }, svg);
     const nodeEls = new Map();
-    for (const n of net.nodes) {
+    // Tab order follows the picture: top layer first, left to right.
+    for (const n of bands.flatMap((b) => b.nodes)) {
       const { x, y } = pos.get(n.id);
       const layer = layerOf.get(n.layer);
       const g = el("g", {
@@ -177,6 +182,7 @@
         transform: `translate(${x} ${y})`,
         tabindex: 0,
         role: "button",
+        "aria-pressed": "false",
         "aria-label": `${n.name}, ${layer.name}, ${tierOf.get(n.tier).name}`,
       }, nodeG);
       // Opaque underlay so edges do not show through the tinted box.
@@ -209,13 +215,18 @@
           select(n.id);
         }
       });
-      g.addEventListener("mouseenter", () => highlight(n.id, "hover"));
-      g.addEventListener("mouseleave", () => highlight(selected, "hover"));
+      // Hover and keyboard focus both preview a package's links.
+      g.addEventListener("mouseenter", () => highlight(n.id));
+      g.addEventListener("mouseleave", () => highlight(selected));
+      g.addEventListener("focus", () => highlight(n.id));
+      g.addEventListener("blur", () => highlight(selected));
       nodeEls.set(n.id, g);
     }
 
     const card = html("div", "pkg-network-card");
-    card.setAttribute("aria-live", "polite");
+    // Screen readers hear a one-line summary, not the whole card.
+    const status = html("p", "visually-hidden");
+    status.setAttribute("aria-live", "polite");
     let selected = null;
 
     function highlight(id) {
@@ -236,6 +247,7 @@
       for (const [nid, g] of nodeEls) {
         g.classList.toggle("on", linked.has(nid));
         g.classList.toggle("selected", nid === selected);
+        g.setAttribute("aria-pressed", String(nid === selected));
       }
     }
 
@@ -247,7 +259,12 @@
       ids.forEach((id, i) => {
         const a = html("button", "card-link", short(nodeOf.get(id).name));
         a.type = "button";
-        a.addEventListener("click", () => select(id));
+        // The card is rebuilt on select, so move focus to the package's
+        // node rather than lose it with the removed button.
+        a.addEventListener("click", () => {
+          select(id, true);
+          nodeEls.get(id)?.focus();
+        });
         p.appendChild(a);
         if (i < ids.length - 1) p.appendChild(document.createTextNode(", "));
       });
@@ -317,12 +334,21 @@
       if (links.childNodes.length) card.appendChild(links);
     }
 
-    function select(id) {
-      selected = selected === id ? null : id;
+    // `keep` selects `id` even when it is already selected.
+    function select(id, keep = false) {
+      selected = selected === id && !keep ? null : id;
       highlight(selected);
       showCard(selected);
+      const n = selected && nodeOf.get(selected);
+      status.textContent = n
+        ? `${n.name} selected: ${layerOf.get(n.layer).name}, ` +
+          `${n.planned ? "planned" : tierOf.get(n.tier).name}.`
+        : "No package selected.";
     }
     svg.addEventListener("click", () => select(null));
+    root.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && selected) select(null);
+    });
 
     // Legend.
     const legend = html("div", "pkg-network-legend");
@@ -349,6 +375,7 @@
 
     root.replaceChildren(legend, html("div", "pkg-network-body"));
     root.lastChild.append(wrap, card);
+    root.appendChild(status);
     showCard(null);
   }
 

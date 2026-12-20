@@ -6,8 +6,9 @@ import {
   edgesFrom,
   juliaName,
   nodeId,
+  unplaced,
 } from "./network-utils.ts";
-import { build } from "./fetch-network.ts";
+import { build, pool, projectFetcher } from "./fetch-network.ts";
 
 const eco: Ecosystem = {
   layers: [
@@ -194,4 +195,69 @@ Deno.test("build uses declared edges when a Project.toml is missing", async () =
     { from: "userr", to: "base-jl", kind: "dep", upward: false },
     { from: "userr", to: "top-jl", kind: "weak", upward: false },
   ]);
+});
+
+Deno.test("unplaced lists packages.yml entries missing from the data", () => {
+  assert.deepEqual(unplaced(eco, site), []);
+  const more = [...site, { ...site[0], name: "Loose.jl" }];
+  assert.deepEqual(unplaced(eco, more), ["Loose.jl"]);
+});
+
+Deno.test("build fails on a data file mistake", async () => {
+  const bad: Ecosystem = {
+    ...eco,
+    packages: [{ name: "A", layer: "nope", tier: "supported" }],
+  };
+  await assert.rejects(() => build(bad, site, [], null));
+});
+
+Deno.test("pool keeps order and limits how many run at once", async () => {
+  let running = 0;
+  let most = 0;
+  const out = await pool([1, 2, 3, 4, 5], 2, async (x) => {
+    running++;
+    most = Math.max(most, running);
+    await new Promise((r) => setTimeout(r, 5 - x));
+    running--;
+    return x * 10;
+  });
+  assert.deepEqual(out, [10, 20, 30, 40, 50]);
+  assert.equal(most, 2);
+});
+
+Deno.test("projectFetcher reads dev first, then the default branch", async () => {
+  const seen: string[] = [];
+  const answers: Record<string, Response | (() => Response)> = {};
+  const get = (url: string) => {
+    seen.push(url);
+    const a = answers[url];
+    return Promise.resolve(
+      typeof a === "function" ? a() : a ?? new Response("", { status: 404 }),
+    );
+  };
+  const parse = (text: string) => {
+    if (text === "bad") throw new Error("not TOML");
+    return { name: text };
+  };
+  const raw = (repo: string, branch: string) =>
+    `https://raw.githubusercontent.com/${repo}/${branch}/Project.toml`;
+  const fetchProject = projectFetcher(get, parse);
+
+  answers[raw("o/Dev.jl", "dev")] = new Response("Dev");
+  assert.deepEqual(await fetchProject("o/Dev.jl"), { name: "Dev" });
+
+  answers[raw("o/Main.jl", "HEAD")] = new Response("Main");
+  assert.deepEqual(await fetchProject("o/Main.jl"), { name: "Main" });
+  assert.deepEqual(seen.slice(-2), [
+    raw("o/Main.jl", "dev"),
+    raw("o/Main.jl", "HEAD"),
+  ]);
+
+  assert.equal(await fetchProject("o/None"), null);
+
+  answers[raw("o/Down.jl", "dev")] = new Response("", { status: 500 });
+  await assert.rejects(() => fetchProject("o/Down.jl"), /HTTP 500/);
+
+  answers[raw("o/Bad.jl", "dev")] = new Response("bad");
+  await assert.rejects(() => fetchProject("o/Bad.jl"), /not TOML/);
 });

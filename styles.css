@@ -890,25 +890,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 /* Package network (packages/network.qmd, drawn by packages/network.js).
-   Text and lines use the theme's text colour, so the graph follows light
-   and dark mode; layer colours are tints that read on both. */
-.pkg-network {
-  --net-edge: #94a3b8;
-  --net-edge-on: #0f766e;
-  --net-up: #e11d48;
-  --net-card-bg: #f8fafc;
-  --net-card-border: #e2e8f0;
-  --net-node-under: #ffffff;
-  margin: 1.5rem 0;
-}
-body.quarto-dark .pkg-network {
-  --net-edge: #5b6b80;
-  --net-edge-on: #4fc9c0;
-  --net-up: #fb7185;
-  --net-card-bg: #151c24;
-  --net-card-border: #26303b;
-  --net-node-under: #0f141a;
-}
+   Text uses the theme's text colour; the --net-* colour tokens are set in
+   theme-light.scss and theme-dark.scss. Layer colours are tints that read
+   on both. */
+.pkg-network { margin: 1.5rem 0; }
 .pkg-network-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18rem;
@@ -938,12 +923,18 @@ body.quarto-dark .pkg-network {
 .pkg-network .edge {
   fill: none;
   stroke: var(--net-edge);
-  stroke-width: 1.5;
+  stroke-width: 1.2;
   transition: opacity 0.15s;
 }
+/* Nearly every package uses the lowest layer, so those edges step back. */
+.pkg-network .edge.to-lowest { opacity: 0.5; }
 .pkg-network .edge.weak { stroke-dasharray: 5 4; stroke-width: 1.2; }
 .pkg-network .edge.upward { stroke: var(--net-up); }
-.pkg-network .edge.on { stroke: var(--net-edge-on); stroke-width: 2.2; }
+.pkg-network .edge.on {
+  stroke: var(--net-edge-on);
+  stroke-width: 2.2;
+  opacity: 1;
+}
 .pkg-network .edge-arrow { fill: var(--net-edge); }
 .pkg-network .edge-arrow.upward { fill: var(--net-up); }
 .pkg-network .edge-arrow.on { fill: var(--net-edge-on); }
@@ -969,6 +960,12 @@ body.quarto-dark .pkg-network {
 .pkg-network .node.selected .node-box {
   fill-opacity: 0.32;
   stroke-width: 3;
+}
+/* A clear focus ring, solid even on dashed and dotted tiers. */
+.pkg-network .node:focus-visible .node-box {
+  stroke: var(--net-edge-on);
+  stroke-width: 4;
+  stroke-dasharray: none;
 }
 .pkg-network svg.focused .node:not(.on),
 .pkg-network svg.focused .edge:not(.on) { opacity: 0.25; }

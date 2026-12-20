@@ -5,12 +5,8 @@ toc: false
 page-layout: full
 ---
 
-Each box is a package and each arrow points from a package to one it depends on.
-Packages sit in layers, with the lowest layer at the bottom.
-A package's hard dependencies should only point to its own layer or a lower one.
-Solid arrows are hard dependencies; dashed arrows are weak dependencies that load an extension.
-The box outline shows the support tier: solid for supported, dashed for experimental and dotted for one-off.
-Select a package to see what it is for, its key ideas and its links.
+Each box is a package, and each arrow points to a package it depends on, with the lowest layer at the bottom.
+Select a package, or tab to it, to see what it is for and how it connects.
 
 ```{=html}
 <div id="pkg-network" class="pkg-network" data-src="network.json">
@@ -19,7 +15,5 @@ Select a package to see what it is for, its key ideas and its links.
 <script src="network.js" defer></script>
 ```
 
-Arrows come from each package's `Project.toml`, read when the site is built.
-Layers and tiers come from [`packages/ecosystem.yml`](https://github.com/EpiAware/epiaware.github.io/blob/main/packages/ecosystem.yml).
-They follow the proposal [How we organise the ecosystem](https://github.com/EpiAware/ProjectProposals/issues/10).
-See [all packages](index.qmd) for releases and metrics.
+Arrows come from each package's `Project.toml` on its development branch, read when the site is built.
+Layers and tiers come from [`packages/ecosystem.yml`](https://github.com/EpiAware/epiaware.github.io/blob/main/packages/ecosystem.yml), following the proposal [How we organise the ecosystem](https://github.com/EpiAware/ProjectProposals/issues/10).

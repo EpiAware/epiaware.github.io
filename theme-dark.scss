@@ -80,3 +80,13 @@ $border-radius: 0.6rem;
 
 .gallery-card { border: 1px solid #26303b; background: #141b22; }
 .gallery-card .gallery-body { border-top: 1px solid #26303b; }
+
+// Package network colours (packages/network.qmd; rules in styles.css).
+.pkg-network {
+  --net-edge: #6b7b90;
+  --net-edge-on: #4fc9c0;
+  --net-up: #fb7185;
+  --net-card-bg: #151c24;
+  --net-card-border: #26303b;
+  --net-node-under: #0f141a;
+}

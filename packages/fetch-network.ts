@@ -3,13 +3,14 @@
 //
 // Nodes, layers and tiers come from packages/ecosystem.yml,
 // packages/packages.yml and packages/built-on.yml. Edges come from each
-// package's Project.toml: [deps] are dependencies and [weakdeps] (which
-// extensions load) are weak dependencies. A built-on.yml package without a
-// readable Project.toml, such as an R package, uses its builds-on and
-// works-with lists instead. Like fetch-releases.ts, it only contacts
-// GitHub in GitHub Actions or with EPIAWARE_REFRESH_PACKAGES=1, keeps each
-// package's last known edges when its Project.toml cannot be read, and
-// never fails the build.
+// package's Project.toml on its dev branch, or its default branch where it
+// has no dev: [deps] are dependencies and [weakdeps] (which extensions
+// load) are weak dependencies. A built-on.yml package without a readable
+// Project.toml, such as an R package, uses its builds-on and works-with
+// lists instead. Like fetch-releases.ts, it only contacts GitHub in GitHub
+// Actions or with EPIAWARE_REFRESH_PACKAGES=1, and keeps each package's
+// last known edges when its Project.toml cannot be read. GitHub being slow
+// or down never fails the build; a mistake in the data files does.
 
 import {
   buildNodes,
@@ -20,11 +21,16 @@ import {
   edgesFrom,
   type Node,
   type SitePackage,
+  unplaced,
 } from "./network-utils.ts";
 
 const DIR = "packages";
 const OUT = `${DIR}/network.json`;
 const TIMEOUT_MS = 15000;
+// Project.toml files read at once.
+const CONCURRENCY = 6;
+// Branches tried in turn; HEAD is the default branch.
+const BRANCHES = ["dev", "HEAD"];
 
 export type ProjectFetcher = (
   repo: string,
@@ -35,6 +41,53 @@ interface Network {
   tiers: Ecosystem["tiers"];
   nodes: Node[];
   edges: Edge[];
+}
+
+// Runs `f` over `items` with at most `limit` running at once, keeping order.
+export async function pool<T, R>(
+  items: T[],
+  limit: number,
+  f: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await f(items[i]);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  );
+  return out;
+}
+
+// Reads a repository's Project.toml from the first of `branches` that has
+// one. Returns null when none has it, and throws when GitHub answers with
+// an error, times out, or the file is not valid TOML.
+export function projectFetcher(
+  get: (url: string) => Promise<Response>,
+  parseToml: (text: string) => unknown,
+  branches = BRANCHES,
+): ProjectFetcher {
+  return async (repo) => {
+    for (const branch of branches) {
+      const res = await get(
+        `https://raw.githubusercontent.com/${repo}/${branch}/Project.toml`,
+      );
+      if (res.status === 404) {
+        await res.body?.cancel();
+        continue;
+      }
+      if (!res.ok) {
+        await res.body?.cancel();
+        throw new Error(`HTTP ${res.status} for ${branch}`);
+      }
+      return parseToml(await res.text()) as Record<string, unknown>;
+    }
+    return null;
+  };
 }
 
 // Builds the network. `fetchProject` returns a parsed Project.toml, null
@@ -51,11 +104,10 @@ export async function build(
   const ids = new Set(nodes.map((n) => n.id));
   const order = eco.layers.map((l) => l.id);
   const rank = new Map(nodes.map((n) => [n.id, order.indexOf(n.layer)]));
-  const edges: Edge[] = [];
   let fresh = 0;
   let kept = 0;
-  for (const node of nodes) {
-    if (!node.repo) continue;
+  const edgesOf = async (node: Node): Promise<Edge[]> => {
+    if (!node.repo) return [];
     let project: Record<string, unknown> | null | undefined;
     if (fetchProject) {
       try {
@@ -70,21 +122,22 @@ export async function build(
       e.from === node.id && ids.has(e.to)
     );
     if (project) {
-      edges.push(...edgesFrom(node, project, nodes, order));
       fresh++;
-    } else if (project === undefined && last.length) {
+      return edgesFrom(node, project, nodes, order);
+    }
+    if (project === undefined && last.length) {
       // Not refreshed: keep the last known edges, re-checked against the
       // current nodes and layers.
-      edges.push(...last.map((e) => ({
+      kept++;
+      return last.map((e) => ({
         ...e,
         upward: e.kind === "dep" &&
           (rank.get(e.to) ?? 0) > (rank.get(e.from) ?? 0),
-      })));
-      kept++;
-    } else {
-      edges.push(...declaredEdges(node, builtOn, nodes, order));
+      }));
     }
-  }
+    return declaredEdges(node, builtOn, nodes, order);
+  };
+  const edges = (await pool(nodes, CONCURRENCY, edgesOf)).flat();
   return {
     network: { layers: eco.layers, tiers: eco.tiers, nodes, edges },
     fresh,
@@ -106,27 +159,28 @@ async function main() {
   const builtOn = parseYaml(
     await Deno.readTextFile(`${DIR}/built-on.yml`),
   ) as BuiltOn[];
+  for (const name of unplaced(eco, site)) {
+    console.warn(
+      `  ${name} is in packages.yml but not in ecosystem.yml, ` +
+        "so it is not in the package network.",
+    );
+  }
   const old = await Deno.readTextFile(OUT).catch(() => "");
-  const previous = old ? JSON.parse(old) as Network : null;
+  let previous: Network | null = null;
+  try {
+    previous = old ? JSON.parse(old) as Network : null;
+  } catch {
+    console.warn(`  ${OUT} could not be read; starting without it.`);
+  }
 
-  const fetchProject: ProjectFetcher = async (repo) => {
-    const res = await fetch(
-      `https://raw.githubusercontent.com/${repo}/HEAD/Project.toml`,
-      {
+  const fetchProject = projectFetcher(
+    (url) =>
+      fetch(url, {
         headers: { "User-Agent": "epiaware-site" },
         signal: AbortSignal.timeout(TIMEOUT_MS),
-      },
-    );
-    if (res.status === 404) {
-      await res.body?.cancel();
-      return null;
-    }
-    if (!res.ok) {
-      await res.body?.cancel();
-      throw new Error(`HTTP ${res.status}`);
-    }
-    return parseToml(await res.text()) as Record<string, unknown>;
-  };
+      }),
+    parseToml,
+  );
 
   const { network, fresh, kept } = await build(
     eco,
@@ -146,11 +200,6 @@ async function main() {
   );
 }
 
-if (import.meta.main) {
-  try {
-    await main();
-  } catch (err) {
-    // Never fail the build over the network; the last network.json stays.
-    console.warn(`Package network: skipped (${(err as Error).message}).`);
-  }
-}
+// Network failures are handled per package inside build(), so an error
+// here is a mistake in the data files and should fail the build.
+if (import.meta.main) await main();
