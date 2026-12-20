@@ -5,6 +5,7 @@ import {
   type Ecosystem,
   edgesFrom,
   juliaName,
+  markCycles,
   nodeId,
   unplaced,
 } from "./network-utils.ts";
@@ -225,7 +226,7 @@ Deno.test("pool keeps order and limits how many run at once", async () => {
   assert.equal(most, 2);
 });
 
-Deno.test("projectFetcher reads dev first, then the default branch", async () => {
+Deno.test("projectFetcher tries branches in turn", async () => {
   const seen: string[] = [];
   const answers: Record<string, Response | (() => Response)> = {};
   const get = (url: string) => {
@@ -241,7 +242,7 @@ Deno.test("projectFetcher reads dev first, then the default branch", async () =>
   };
   const raw = (repo: string, branch: string) =>
     `https://raw.githubusercontent.com/${repo}/${branch}/Project.toml`;
-  const fetchProject = projectFetcher(get, parse);
+  const fetchProject = projectFetcher(get, parse, ["dev", "HEAD"]);
 
   answers[raw("o/Dev.jl", "dev")] = new Response("Dev");
   assert.deepEqual(await fetchProject("o/Dev.jl"), { name: "Dev" });
@@ -260,4 +261,60 @@ Deno.test("projectFetcher reads dev first, then the default branch", async () =>
 
   answers[raw("o/Bad.jl", "dev")] = new Response("bad");
   await assert.rejects(() => fetchProject("o/Bad.jl"), /not TOML/);
+});
+
+Deno.test("projectFetcher reads the default branch by default", async () => {
+  const seen: string[] = [];
+  const fetchProject = projectFetcher((url) => {
+    seen.push(url);
+    return Promise.resolve(new Response("x"));
+  }, (t) => ({ name: t }));
+  await fetchProject("o/P.jl");
+  assert.deepEqual(seen, [
+    "https://raw.githubusercontent.com/o/P.jl/HEAD/Project.toml",
+  ]);
+});
+
+Deno.test("markCycles flags only hard dependencies on a hard cycle", () => {
+  const e = (from: string, to: string, kind: "dep" | "weak") => ({
+    from,
+    to,
+    kind,
+    upward: false,
+  });
+  const out = markCycles([
+    e("a", "b", "dep"),
+    e("b", "c", "dep"),
+    e("c", "a", "dep"),
+    e("c", "d", "dep"),
+    // Weak cycles are allowed and never flagged.
+    e("x", "y", "weak"),
+    e("y", "x", "weak"),
+    // A weak edge closing a hard path is not a hard cycle.
+    e("d", "e", "dep"),
+    e("e", "d", "weak"),
+  ]);
+  assert.deepEqual(out.map((x) => x.cycle ?? false), [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  // A stale flag from a saved network is cleared.
+  assert.deepEqual(markCycles([{ ...e("a", "b", "dep"), cycle: true }]), [
+    e("a", "b", "dep"),
+  ]);
+});
+
+Deno.test("build lists packages.yml entries the data file leaves out", async () => {
+  const more = [...site, { ...site[0], name: "Loose.jl", docs: "https://l/" }];
+  const { network } = await build(eco, more, [], null);
+  assert.deepEqual(network.unplaced, [{
+    name: "Loose.jl",
+    docs: "https://l/",
+  }]);
 });

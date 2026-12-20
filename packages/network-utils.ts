@@ -77,6 +77,9 @@ export interface Edge {
   kind: EdgeKind;
   // A hard dependency on a package in a higher layer.
   upward: boolean;
+  // A hard dependency that is part of a cycle of hard dependencies.
+  // Weak dependencies (extensions) may form cycles, so they never are.
+  cycle?: boolean;
 }
 
 // Julia package name: explicit `package`, otherwise `name` without .jl.
@@ -197,4 +200,32 @@ export function declaredEdges(
 export function unplaced(eco: Ecosystem, site: SitePackage[]): string[] {
   const placed = new Set(eco.packages.map((e) => e.name));
   return site.map((p) => p.name).filter((n) => !placed.has(n));
+}
+
+// Marks hard dependencies that lie on a cycle of hard dependencies: an
+// edge a -> b where b can reach a through [deps] alone. Extensions may
+// form cycles, which Julia allows, so weak edges are left alone.
+export function markCycles(edges: Edge[]): Edge[] {
+  const out = new Map<string, string[]>();
+  for (const e of edges) {
+    if (e.kind === "dep") out.set(e.from, [...(out.get(e.from) ?? []), e.to]);
+  }
+  const reaches = (from: string, target: string) => {
+    const seen = new Set<string>();
+    const stack = [from];
+    while (stack.length) {
+      const n = stack.pop()!;
+      if (n === target) return true;
+      if (seen.has(n)) continue;
+      seen.add(n);
+      stack.push(...(out.get(n) ?? []));
+    }
+    return false;
+  };
+  return edges.map((e) => {
+    const { cycle: _, ...rest } = e;
+    return e.kind === "dep" && reaches(e.to, e.from)
+      ? { ...rest, cycle: true }
+      : rest;
+  });
 }

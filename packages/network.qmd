@@ -15,5 +15,5 @@ Select a package, or tab to it, to see what it is for and how it connects.
 <script src="network.js" defer></script>
 ```
 
-Arrows come from each package's `Project.toml` on its development branch, read when the site is built.
+Arrows come from each package's `Project.toml` on its main branch, which is what users install, read when the site is built.
 Layers and tiers come from [`packages/ecosystem.yml`](https://github.com/EpiAware/epiaware.github.io/blob/main/packages/ecosystem.yml), following the proposal [How we organise the ecosystem](https://github.com/EpiAware/ProjectProposals/issues/10).

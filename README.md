@@ -51,9 +51,10 @@ The pure helpers in `packages/release-utils.ts` have tests, which CI runs with `
 
 `packages/network.qmd` draws how the packages depend on each other.
 Each package's layer and support tier live in `packages/ecosystem.yml`; edit that file, not the page.
-`packages/fetch-network.ts`, a second pre-render script, reads each package's `Project.toml` for the edges, from its `dev` branch where it has one, and writes `packages/network.json`.
+`packages/fetch-network.ts`, a second pre-render script, reads each package's `Project.toml` for the edges, from its main branch as that is what users install, and writes `packages/network.json`.
 It follows the same refresh rules as the release data above and keeps the last known edges when a `Project.toml` cannot be read.
 A mistake in `ecosystem.yml`, such as an unknown layer or tier, fails the build.
+Packages in `packages.yml` that `ecosystem.yml` does not place are listed under the graph as not yet placed.
 Packages in `packages/built-on.yml` join the downstream layer, and an R package there uses its `builds-on` and `works-with` lists.
 
 ## Structure

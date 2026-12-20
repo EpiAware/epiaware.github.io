@@ -7,6 +7,11 @@
 # they are not repeated here. Dependencies are never written here:
 # packages/fetch-network.ts reads them from each package's Project.toml at
 # build time and saves them in packages/network.json.
+# Edges come from each package's main branch, as that is what users install.
+#
+# A packages.yml entry not listed here is shown under the graph as not yet
+# placed. Hard dependencies ([deps]) must not point up a layer or form a
+# cycle, and the page flags any that do; extensions may form cycles.
 #
 # layers   Lowest first. A package's [deps] should only point to its own
 #          layer or one below it; the network marks any that point up.

@@ -1003,6 +1003,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   cursor: pointer;
 }
 .pkg-network-card .card-links { display: flex; gap: 1rem; margin: 0.6rem 0 0; }
+.pkg-network-unplaced { margin-top: 0.75rem; font-size: 0.9rem; opacity: 0.85; }
 .pkg-network-legend {
   display: flex;
   flex-wrap: wrap;

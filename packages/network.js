@@ -30,6 +30,9 @@
     return e;
   };
   const short = (name) => name.replace(/\.jl$/, "");
+  // Only hard dependencies are flagged: up a layer, or in a cycle of hard
+  // dependencies. Extensions may form cycles, which Julia allows.
+  const flagged = (e) => e.kind === "dep" && (e.upward || e.cycle);
 
   function layout(net) {
     const order = net.layers.map((l) => l.id);
@@ -165,8 +168,8 @@
       const low = nodeOf.get(e.to)?.layer === lowest ? " to-lowest" : "";
       const p = el("path", {
         d: edgePath(pos.get(e.from), pos.get(e.to)),
-        class: `edge ${e.kind}${e.upward ? " upward" : ""}${low}`,
-        "marker-end": `url(#pkg-net-${e.upward ? "arrow-up" : "arrow"})`,
+        class: `edge ${e.kind}${flagged(e) ? " upward" : ""}${low}`,
+        "marker-end": `url(#pkg-net-${flagged(e) ? "arrow-up" : "arrow"})`,
       }, edgeG);
       return { e, p };
     });
@@ -237,7 +240,9 @@
         p.classList.toggle("on", !!on);
         p.setAttribute(
           "marker-end",
-          `url(#pkg-net-${on ? "arrow-on" : e.upward ? "arrow-up" : "arrow"})`,
+          `url(#pkg-net-${
+            on ? "arrow-on" : flagged(e) ? "arrow-up" : "arrow"
+          })`,
         );
         if (on) {
           linked.add(e.from);
@@ -367,14 +372,34 @@
     legend.appendChild(
       html("span", "legend-edge weak", "Extension (weak dependency)"),
     );
-    if (net.edges.some((e) => e.upward)) {
+    if (net.edges.some(flagged)) {
       legend.appendChild(
-        html("span", "legend-edge upward", "Points up a layer"),
+        html(
+          "span",
+          "legend-edge upward",
+          "Hard dependency up a layer or in a cycle",
+        ),
       );
     }
 
     root.replaceChildren(legend, html("div", "pkg-network-body"));
     root.lastChild.append(wrap, card);
+    // Packages listed on the site that the data file has not placed yet.
+    if (net.unplaced?.length) {
+      const p = html("p", "pkg-network-unplaced");
+      p.append("Not yet placed (see ");
+      const prop = html("a", "", "ProjectProposals#10");
+      prop.href = "https://github.com/EpiAware/ProjectProposals/issues/10";
+      p.append(prop, "): ");
+      net.unplaced.forEach((u, i) => {
+        const a = html("a", "", u.name);
+        if (u.docs) a.href = u.docs;
+        p.append(a);
+        if (i < net.unplaced.length - 1) p.append(", ");
+      });
+      p.append(".");
+      root.appendChild(p);
+    }
     root.appendChild(status);
     showCard(null);
   }

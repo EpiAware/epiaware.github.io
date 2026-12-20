@@ -3,9 +3,9 @@
 //
 // Nodes, layers and tiers come from packages/ecosystem.yml,
 // packages/packages.yml and packages/built-on.yml. Edges come from each
-// package's Project.toml on its dev branch, or its default branch where it
-// has no dev: [deps] are dependencies and [weakdeps] (which extensions
-// load) are weak dependencies. A built-on.yml package without a readable
+// package's Project.toml on its default branch, which is what users
+// install: [deps] are dependencies and [weakdeps] (which extensions load)
+// are weak dependencies. A built-on.yml package without a readable
 // Project.toml, such as an R package, uses its builds-on and works-with
 // lists instead. Like fetch-releases.ts, it only contacts GitHub in GitHub
 // Actions or with EPIAWARE_REFRESH_PACKAGES=1, and keeps each package's
@@ -19,6 +19,7 @@ import {
   type Ecosystem,
   type Edge,
   edgesFrom,
+  markCycles,
   type Node,
   type SitePackage,
   unplaced,
@@ -26,11 +27,12 @@ import {
 
 const DIR = "packages";
 const OUT = `${DIR}/network.json`;
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 8000;
 // Project.toml files read at once.
 const CONCURRENCY = 6;
-// Branches tried in turn; HEAD is the default branch.
-const BRANCHES = ["dev", "HEAD"];
+// Branches tried in turn. HEAD is the default branch (main), which is what
+// users install, rather than dev.
+const BRANCHES = ["HEAD"];
 
 export type ProjectFetcher = (
   repo: string,
@@ -41,6 +43,8 @@ interface Network {
   tiers: Ecosystem["tiers"];
   nodes: Node[];
   edges: Edge[];
+  // packages.yml entries the network leaves out until they are placed.
+  unplaced?: { name: string; docs: string | null }[];
 }
 
 // Runs `f` over `items` with at most `limit` running at once, keeping order.
@@ -139,7 +143,16 @@ export async function build(
   };
   const edges = (await pool(nodes, CONCURRENCY, edgesOf)).flat();
   return {
-    network: { layers: eco.layers, tiers: eco.tiers, nodes, edges },
+    network: {
+      layers: eco.layers,
+      tiers: eco.tiers,
+      nodes,
+      edges: markCycles(edges),
+      unplaced: unplaced(eco, site).map((name) => {
+        const p = site.find((x) => x.name === name);
+        return { name, docs: p?.docs ?? null };
+      }),
+    },
     fresh,
     kept,
   };
