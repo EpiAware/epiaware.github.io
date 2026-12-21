@@ -5,7 +5,7 @@ meta-site for a composable Julia ecosystem for infectious disease modelling.
 
 The site is the ecosystem's shared front door: an inventory of every package
 linking out to its own documentation, the approaches that tie them together,
-and org-level material (using Julia, FAQ, contributing, developer, funding,
+and org-level material (using Julia, FAQ, contributing, developer links, funding,
 getting involved) alongside a gallery and team page.
 
 ## Build

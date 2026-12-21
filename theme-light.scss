@@ -86,6 +86,9 @@ $border-radius: 0.6rem;
   --net-node-under: #ffffff;
 }
 
+// Approaches page card motifs (rules in styles.css).
+.approach-cards { --approach-motif: #0f7c8f; }
+
 // Home page "swap a part" explorable (rules in styles.css).
 .swap-a-part {
   --swap-border: #e2e8f0;

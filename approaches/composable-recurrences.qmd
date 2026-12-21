@@ -1,6 +1,6 @@
 ---
 title: "Composable recurrences"
-description: "Build renewal processes, autoregressions and reporting delays from two fast, differentiable operators that compose."
+description: "Build renewal processes, autoregressions and reporting delays from two differentiable operators that compose."
 toc: true
 toc-location: left
 page-layout: full
@@ -32,7 +32,7 @@ page-layout: full
 <span class="feature-icon icon-uncertainty"></span>
 ```
 
-##### Built for fast reverse-mode gradients
+##### Built for reverse-mode gradients
 
 :::
 
@@ -116,7 +116,8 @@ Each step reads a window of past values, weights it by a kernel, and produces th
 This approach builds all of them from two operators rather than one bespoke loop per model.
 
 A `Recurrence` feeds its output back into its own history.
-At each step it convolves the last `L` values with its kernel, mixes strata through a coupling, scales by a gain, adds an input, and passes the result through a tuple of modifiers.
+At each step it convolves the last `L` values with its kernel and mixes strata through a coupling.
+It then scales by a gain, adds an input, and passes the result through a tuple of modifiers.
 An operator is built from structs, and those structs compose.
 A renewal process is a `Recurrence` with the generation interval as kernel and `R_t` as gain.
 A random walk is a `Recurrence([1.0])` with the noise as the added input.
@@ -134,7 +135,8 @@ Every kernel is written lag first, the way a generation interval or AR coefficie
 A `Recurrence` kernel starts at lag 1 and a `Convolution` kernel at lag 0, so nothing is ever reversed by hand.
 Operators are built once, outside the model, and called with the per-day inputs that are usually sampled.
 Chaining is function composition, as in `reports(infections(R; history))`.
-Every time-indexed input is read at absolute time, so a call with `record = Resume()` returns the output with its state and a later call resumes from `state`.
+Every time-indexed input is read at absolute time.
+So a call with `record = Resume()` returns the output with its state, and a later call resumes from `state`.
 `record = Pressure()` adds the weighted sum of each step before the gain, and `record = Trace()` adds what each modifier recorded.
 
 ### Strata, time variation and coupling
@@ -158,11 +160,14 @@ Kernels can be computed too.
 Modifiers are structs composed in a tuple.
 They are applied in order after each step and carry their own state.
 They handle what the linear core cannot.
-`Depletion(N)` depletes susceptibles by a hazard, and `Depletion(N, Floor())` by a floored fraction.
-A `Depletion` can hold several named pools through `pools`, with flows between them, as vaccination moves people out of the susceptible pool.
-Its depletion forms, `Hazard`, `Floor` and `Truncate`, are structs too.
-`Transform` applies a function at that point in the tuple, such as `Transform(+, b)` for imports after depletion or `Transform(clamp, lo, hi)` for bounds.
-`Redistribute` moves cases between strata and `Allocate` rescales groups of strata to given totals.
+
+| Modifier | What it does |
+|---|---|
+| `Depletion(N)` | Depletes susceptibles by a hazard; `Depletion(N, Floor())` by a floored fraction. It can hold several named pools through `pools`, with flows between them, as vaccination moves people out of the susceptible pool. Its forms, `Hazard`, `Floor` and `Truncate`, are structs too. |
+| `Transform` | Applies a function at that point in the tuple, such as `Transform(+, b)` for imports after depletion or `Transform(clamp, lo, hi)` for bounds. |
+| `Redistribute` | Moves cases between strata. |
+| `Allocate` | Rescales groups of strata to given totals. |
+
 A new modifier or depletion form is a struct with a pure `step` method, so a modelling package can add its own.
 
 ### Gradient rules and backends
@@ -184,36 +189,29 @@ Reactant compiles calls on traced arrays.
 
 ### How it fits with the other approaches
 
-The operators are a foundation for the other approaches.
-[Composable Turing models](composable-turing-models.qmd) will build its models on them.
-Its renewal, delay and latent process steps become calls to `Recurrence` and `Convolution`, with the priors and observation models staying in the Turing layer.
-The [composed distributions](composed-distributions.qmd) stack will use them inside its packages.
-ComposedDistributions can run a renewal across a distribution tree, taking each step's kernel from the tree ([#82](https://github.com/EpiAware/ComposedDistributions.jl/issues/82)).
-CensoredDistributions already supplies kernels to them through an optional extension, which turns a continuous delay distribution into the masses on each lag.
-It may also build on the operators in the same way.
+The operators are meant as a base for the other approaches.
+Today, only CensoredDistributions connects to them.
+It supplies kernels through an optional extension, which turns a continuous delay distribution into the mass on each lag.
+[Composable Turing models](composable-turing-models.qmd) and the [composed distributions](composed-distributions.qmd) packages run their own renewal and delay loops.
 The operators need none of these packages, so they can also be used in other models.
 
 ## Package map
 
 Arrows point from a package to the packages that use it.
-The dashed grey arrows are a test and documentation dependency and an optional extension, and they are the only links in place today.
-The dashed teal arrows are planned and not yet implemented.
+Both links are optional: a test and documentation dependency, and an extension.
 
 ```{=html}
 <figure class="cr-map" role="img" aria-labelledby="cr-map-title">
-<svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg">
-  <title id="cr-map-title">ComposableRecurrences and the EpiAware packages planned to build on it</title>
+<svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg">
+  <title id="cr-map-title">ComposableRecurrences and the EpiAware packages linked to it</title>
   <defs>
-    <marker id="cr-map-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="cr-ah" d="M0,0 L10,5 L0,10 z"/></marker>
     <marker id="cr-map-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="cr-ah cr-muted" d="M0,0 L10,5 L0,10 z"/></marker>
   </defs>
-  <!-- bands -->
   <rect class="cr-band" x="12" y="14" width="936" height="130" rx="8"/>
   <text class="cr-band-t" x="24" y="32">FOUNDATION · TOOLING</text>
-  <rect class="cr-band" x="12" y="236" width="936" height="150" rx="8"/>
-  <text class="cr-band-t" x="24" y="254">PLANNED USES</text>
+  <rect class="cr-band" x="12" y="166" width="936" height="120" rx="8"/>
+  <text class="cr-band-t" x="24" y="184">OPTIONAL EXTENSION</text>
 
-  <!-- foundation -->
   <rect class="cr-node cr-focus" x="300" y="42" width="360" height="88" rx="6"/>
   <text x="316" y="68" font-size="15" font-weight="700">ComposableRecurrences</text>
   <text class="cr-sub" x="316" y="88">Recurrence · Convolution · TimeVarying · PerStratum · Pairwise</text>
@@ -226,57 +224,30 @@ The dashed teal arrows are planned and not yet implemented.
   <text class="cr-sub" x="50" y="104">AD test harness</text>
   <text class="cr-sub" x="50" y="120">tests and docs only</text>
 
-  <!-- planned uses -->
-  <rect class="cr-node" x="36" y="270" width="280" height="96" rx="6"/>
-  <text x="50" y="294" font-size="14" font-weight="600">ComposableTuringIDModels</text>
-  <text class="cr-sub" x="50" y="314">models built on the operators</text>
-  <text class="cr-sub" x="50" y="330">renewal, delay and latent process steps</text>
-  <text class="cr-sub" x="50" y="346">runs its own loops today</text>
+  <rect class="cr-node" x="644" y="196" width="280" height="72" rx="6"/>
+  <text x="658" y="220" font-size="14" font-weight="600">CensoredDistributions</text>
+  <text class="cr-sub" x="658" y="240">delay distributions as kernels</text>
+  <text class="cr-sub" x="658" y="256">through an optional extension</text>
 
-  <rect class="cr-node" x="340" y="270" width="280" height="96" rx="6"/>
-  <text x="354" y="294" font-size="14" font-weight="600">ComposedDistributions</text>
-  <text class="cr-sub" x="354" y="314">renewal across a distribution tree</text>
-  <text class="cr-sub" x="354" y="330">per-step kernels from the tree</text>
-  <text class="cr-sub" x="354" y="346">ComposedDistributions.jl#82</text>
-
-  <rect class="cr-node" x="644" y="270" width="280" height="96" rx="6"/>
-  <text x="658" y="294" font-size="14" font-weight="600">CensoredDistributions</text>
-  <text class="cr-sub" x="658" y="314">delay distributions as kernels</text>
-  <text class="cr-sub" x="658" y="330">through an optional extension</text>
-  <text class="cr-sub" x="658" y="346">may build on the operators</text>
-
-  <!-- edges -->
   <path class="cr-e cr-dash" d="M238,86 L298,86" marker-end="url(#cr-map-am)"/>
   <text class="cr-lbl" x="242" y="76">tests, docs</text>
-  <path class="cr-e cr-plan" d="M420,132 L200,268" marker-end="url(#cr-map-a)"/>
-  <path class="cr-e cr-plan" d="M480,132 L480,268" marker-end="url(#cr-map-a)"/>
-  <path class="cr-e cr-plan" d="M540,132 L760,268" marker-end="url(#cr-map-a)"/>
-  <text class="cr-lbl" x="490" y="196">planned</text>
-  <path class="cr-e cr-dash" d="M860,268 L662,110" marker-end="url(#cr-map-am)"/>
-  <text class="cr-lbl" x="790" y="176">extension</text>
+  <path class="cr-e cr-dash" d="M760,194 L640,132" marker-end="url(#cr-map-am)"/>
+  <text class="cr-lbl" x="716" y="158">extension</text>
 </svg>
 </figure>
 ```
 
-None of the three packages depends on ComposableRecurrences yet.
-Today each runs its own renewal and delay loops.
-Moving them onto one set of operators gives one forward kernel and one adjoint to maintain and test.
-
 ## Status
 
-This approach is under development.
-ComposableRecurrences.jl v0.2.0 is the current registered release.
+::: {.callout-note appearance="simple" title="Under development"}
+ComposableRecurrences.jl is registered, on a 0.x version while the API settles.
 It needs Julia 1.12 or later, and it also supports Julia 1.13.
 It holds `Recurrence`, `Convolution`, the `TimeVarying`, `PerStratum` and `Pairwise` wrappers, parameters, computed kernels, and the `Depletion`, `Redistribute`, `Allocate` and `Transform` modifiers.
 It also holds the Mooncake and Enzyme rules, the executors, and an FFT method for long convolution kernels.
 The test suite differentiates the operators with ForwardDiff, ReverseDiff, Mooncake, Enzyme and Reactant.
-Use-case tests check them against copies of the ComposableTuringIDModels and other model steps they will replace.
-
-v0.2.0 renames or removes parts of v0.1.
-`Add` and `Clamp` become `Transform`, `with_state` becomes `record = Resume()`, and `seeded` becomes `include_history = true`.
-`Depletion` takes its starting pools through `pools`, and its heterogeneity exponent through its form, as in `Hazard(α)`.
-The [release notes](https://github.com/EpiAware/ComposableRecurrences.jl/releases/tag/v0.2.0) list every change.
-The port of ComposableTuringIDModels onto the operators follows the release.
+Use-case tests check them against copies of model steps from ComposableTuringIDModels and other packages.
+The [release notes](https://github.com/EpiAware/ComposableRecurrences.jl/releases) list the changes in each release.
+:::
 
 ## Where next
 
