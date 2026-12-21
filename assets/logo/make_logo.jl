@@ -1,11 +1,15 @@
 # Generates the EpiAware org logos in assets/img/.
 #
-# The mark is a hexagon holding a small composable DAG that feeds an ensemble
-# of trajectories. Two logos share it:
+# The mark shows three parts (violet, sky and emerald nodes) joining into one
+# epidemic curve (rose): composition and infectious disease in one picture.
+# It follows the house style of the package logos: a faint slate hexagon and
+# the shared palette. Three logos share it:
 #
-# - logo.svg: the mark alone, for the navbar and favicon.
-# - epiaware-ecosystem.svg: the mark with the "EpiAware ecosystem" wordmark,
-#   for the home page hero and the org profile.
+# - logo.svg: the hexagon and mark, for full-size use.
+# - epiaware-ecosystem.svg: the same with the "EpiAware ecosystem"
+#   wordmark, for the home page hero and the org profile.
+# - logo-small.svg: the mark redrawn for 16 to 48 px, without the hexagon,
+#   with larger nodes and thicker stems, for the favicon and navbar.
 #
 # Every logo also has a -dark version for dark backgrounds. All EpiAware
 # logos share one grey palette, and the dark version is the same SVG with
@@ -21,36 +25,23 @@ const GREY_SWAPS = (
     "#94a3b8" => "#7c8aa0"
 )
 
+const HEX = """  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" \
+fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" \
+opacity="0.7"/>"""
+
+# The mark at full size, centred on the hexagon at (200, 220).
 const MARK = String(chomp("""
-      <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
-
-      <!-- Composable DAG feeding into an ensemble of trajectories -->
-      <circle cx="85" cy="160" r="10" fill="none" stroke="#8b5cf6" stroke-width="3"/>
-      <circle cx="65" cy="195" r="10" fill="none" stroke="#0ea5e9" stroke-width="3"/>
-      <circle cx="105" cy="195" r="10" fill="none" stroke="#10b981" stroke-width="3"/>
-      <circle cx="85" cy="230" r="10" fill="none" stroke="#f43f5e" stroke-width="3"/>
-
-      <path d="M 79,168 L 71,187" fill="none" stroke="#94a3b8" stroke-width="2.25" stroke-linecap="round"/>
-      <path d="M 91,168 L 99,187" fill="none" stroke="#94a3b8" stroke-width="2.25" stroke-linecap="round"/>
-      <path d="M 71,203 L 79,222" fill="none" stroke="#94a3b8" stroke-width="2.25" stroke-linecap="round"/>
-      <path d="M 99,203 L 91,222" fill="none" stroke="#94a3b8" stroke-width="2.25" stroke-linecap="round"/>
-
-      <path d="M 125,195 L 145,195" fill="none" stroke="#94a3b8" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="3 3"/>
-
-      <path d="M 145,240 C 165,240 185,130 215,130 C 235,130 250,160 260,185" fill="none" stroke="#8b5cf6" stroke-width="3" opacity="0.4"/>
-      <path d="M 145,245 C 165,245 185,140 215,140 C 235,140 250,170 260,195" fill="none" stroke="#0ea5e9" stroke-width="3" opacity="0.5"/>
-      <path d="M 145,235 C 165,235 185,150 215,150 C 235,150 250,175 260,190" fill="none" stroke="#f43f5e" stroke-width="3" opacity="0.6"/>
-
-      <path d="M 260,185 C 270,210 280,240 310,230" fill="none" stroke="#8b5cf6" stroke-width="3" opacity="0.4" stroke-dasharray="4 4"/>
-      <path d="M 260,195 C 270,225 280,250 310,245" fill="none" stroke="#0ea5e9" stroke-width="3" opacity="0.5" stroke-dasharray="4 4"/>
-      <path d="M 260,190 C 270,215 280,235 310,235" fill="none" stroke="#f43f5e" stroke-width="3" opacity="0.6" stroke-dasharray="4 4"/>
-
-      <circle cx="160" cy="230" r="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.25"/>
-      <circle cx="175" cy="185" r="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.25"/>
-      <circle cx="195" cy="142" r="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.25"/>
-      <circle cx="215" cy="138" r="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.25"/>
-      <circle cx="235" cy="160" r="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.25"/>
-      <circle cx="255" cy="195" r="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.25"/>
+      <g fill="none" stroke-linecap="round" stroke-width="7">
+        <path d="M 118,160 C 140,160 140,220 158,220" stroke="#8b5cf6"/>
+        <path d="M 118,220 H 158" stroke="#0ea5e9"/>
+        <path d="M 118,280 C 140,280 140,220 158,220" stroke="#10b981"/>
+      </g>
+      <g stroke-width="7">
+        <circle cx="102" cy="160" r="15" fill="#8b5cf6" fill-opacity="0.18" stroke="#8b5cf6"/>
+        <circle cx="102" cy="220" r="15" fill="#0ea5e9" fill-opacity="0.18" stroke="#0ea5e9"/>
+        <circle cx="102" cy="280" r="15" fill="#10b981" fill-opacity="0.18" stroke="#10b981"/>
+      </g>
+      <path d="M 158,220 C 190,220 205,140 238,140 C 272,140 282,280 322,280" fill="none" stroke="#f43f5e" stroke-width="11" stroke-linecap="round"/>
     """))
 
 const WORDMARK = String(chomp("""
@@ -58,12 +49,26 @@ const WORDMARK = String(chomp("""
       <text x="200" y="365" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#8090a6" text-anchor="middle" letter-spacing="6">ECOSYSTEM</text>
     """))
 
+# The mark for 16 to 48 px: no hexagon, larger nodes, thicker stems and a
+# slightly lower curve, so the three parts stay visible at favicon size.
+const SMALL = String(chomp("""
+      <g fill="none" stroke-linecap="round" stroke-width="2.8">
+        <path d="M 7,7 C 10,7 10,16 13,16" stroke="#8b5cf6"/>
+        <path d="M 7,16 H 13" stroke="#0ea5e9"/>
+        <path d="M 7,25 C 10,25 10,16 13,16" stroke="#10b981"/>
+      </g>
+      <circle cx="4.5" cy="7" r="3.4" fill="#8b5cf6"/>
+      <circle cx="4.5" cy="16" r="3.4" fill="#0ea5e9"/>
+      <circle cx="4.5" cy="25" r="3.4" fill="#10b981"/>
+      <path d="M 13,16 C 16,16 17,9 21,9 C 25,9 26,24 30,24" fill="none" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
+    """))
+
 const OUT = joinpath(@__DIR__, "..", "img")
 
-function svg(height::Int, label::String, body::String)
+function svg(viewbox::String, label::String, body::String)
     return string(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 ",
-        height, "\" role=\"img\" aria-label=\"", label, "\">\n",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"", viewbox,
+        "\" role=\"img\" aria-label=\"", label, "\">\n",
         "  <title>", label, "</title>\n",
         body, "\n",
         "</svg>\n"
@@ -74,9 +79,15 @@ end
 dark(s::String) = replace(s, GREY_SWAPS...)
 
 const LOGOS = (
-    "logo" => svg(420, "EpiAware", MARK),
+    "logo" => svg("0 0 400 420", "EpiAware", string(HEX, "\n", MARK)),
     "epiaware-ecosystem" => svg(
-        440, "EpiAware ecosystem logo", string(MARK, "\n\n", WORDMARK))
+        "0 0 400 440", "EpiAware ecosystem logo",
+        string(
+            HEX, "\n  <g transform=\"translate(0,-30)\">\n", MARK,
+            "\n  </g>\n", WORDMARK
+        )
+    ),
+    "logo-small" => svg("0 0 32 32", "EpiAware", SMALL)
 )
 
 for (name, light) in LOGOS

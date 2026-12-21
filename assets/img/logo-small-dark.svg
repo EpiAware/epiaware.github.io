@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="EpiAware">
+  <title>EpiAware</title>
+  <g fill="none" stroke-linecap="round" stroke-width="2.8">
+    <path d="M 7,7 C 10,7 10,16 13,16" stroke="#8b5cf6"/>
+    <path d="M 7,16 H 13" stroke="#0ea5e9"/>
+    <path d="M 7,25 C 10,25 10,16 13,16" stroke="#10b981"/>
+  </g>
+  <circle cx="4.5" cy="7" r="3.4" fill="#8b5cf6"/>
+  <circle cx="4.5" cy="16" r="3.4" fill="#0ea5e9"/>
+  <circle cx="4.5" cy="25" r="3.4" fill="#10b981"/>
+  <path d="M 13,16 C 16,16 17,9 21,9 C 25,9 26,24 30,24" fill="none" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
