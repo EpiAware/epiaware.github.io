@@ -1,5 +1,5 @@
 # The EpiAware packages: the one place to edit package details.
-# Both the packages page and the homepage cards are rendered from this file.
+# The packages page is rendered from this file.
 #
 # Fields
 #   name         Package name, as registered (with .jl), or repository display name.
@@ -10,8 +10,6 @@
 #   category     modelling, distributions, evaluation or infrastructure
 #                (the page filters).
 #   description  One or two sentences for the packages page. HTML is allowed.
-#   core         true to show a card in the homepage "Core Packages" section.
-#   summary      Shorter text for the homepage card (core packages only).
 #   logo         Optional path to the logo within the repository.
 #                Defaults to docs/src/assets/logo.svg.
 #
@@ -22,8 +20,6 @@
   repo: EpiAware/ComposableTuringIDModels.jl
   docs: https://composableturingidmodels.epiaware.org/dev/
   category: modelling
-  core: true
-  summary: Assemble infectious disease models from interchangeable parts as a single Turing model.
   description: Build infectious disease models in Turing.jl from interchangeable infection, latent and observation components.
 - name: ComposableRecurrences.jl
   repo: EpiAware/ComposableRecurrences.jl
@@ -39,15 +35,11 @@
   repo: EpiAware/CensoredDistributions.jl
   docs: https://censoreddistributions.epiaware.org/
   category: distributions
-  core: true
-  summary: Handle the censoring and truncation biases common in epidemiological delay data.
   description: Account for primary event censoring, interval censoring and truncation when fitting epidemiological delay distributions.
 - name: ComposedDistributions.jl
   repo: EpiAware/ComposedDistributions.jl
   docs: https://composeddistributions.epiaware.org/dev/
   category: distributions
-  core: true
-  summary: A grammar for composing distributions into event trees.
   description: Compose distributions in sequence, in parallel or as competing risks into one distribution of a case's history.
 - name: ConvolvedDistributions.jl
   repo: EpiAware/ConvolvedDistributions.jl
@@ -58,8 +50,6 @@
   repo: EpiAware/ModifiedDistributions.jl
   docs: https://modifieddistributions.epiaware.org/dev/
   category: distributions
-  core: true
-  summary: Rescale, weight, or modify distributions, keeping the full distribution interface.
   description: Rescale, weight, thin or transform a distribution while it keeps the full Distributions.jl interface.
 - name: ReparameterisedDistributions.jl
   repo: EpiAware/ReparameterisedDistributions.jl

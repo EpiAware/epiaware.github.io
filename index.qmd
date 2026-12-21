@@ -11,10 +11,6 @@ listing:
     max-items: 3
     sort: "date desc"
     fields: [date, title, description]
-  - id: core-packages
-    contents: [packages/packages.yml, packages/releases.yml]
-    template: packages/_core-cards.ejs.md
-    sort: false
 ---
 
 :::::: {.side-space}
@@ -28,7 +24,7 @@ listing:
 <!-- Header End Here -->
 
 <!-- What is EpiAware Section -->
-::: {.what-is-turing-grid .section-start-space .section-end-space}
+::: {.feature-headings .section-start-space .section-end-space}
 
 ::: {.feature-text-column}
 
@@ -39,12 +35,9 @@ listing:
 <span class="feature-icon icon-composable"></span>
 ```
 
-##### Composable
+##### [Composable](#why-composable)
 
 :::
-
-Small, interchangeable parts combine into one joint model. Swap a part to test an assumption, keeping a single rigorous model rather than chaining separate ones.
-
 :::
 
 ::: {.feature-item}
@@ -57,9 +50,6 @@ Small, interchangeable parts combine into one joint model. Swap a part to test a
 ##### Uncertainty-aware
 
 :::
-
-Uncertainty propagated correctly from the priors through infection dynamics and observation.
-
 :::
 
 ::: {.feature-item}
@@ -72,9 +62,6 @@ Uncertainty propagated correctly from the priors through infection dynamics and 
 ##### Built for response
 
 :::
-
-Nowcasting, forecasting, and scenario modelling from one model definition, with reporting delays and ascertainment built in.
-
 :::
 
 ::: {.feature-item}
@@ -84,12 +71,9 @@ Nowcasting, forecasting, and scenario modelling from one model definition, with 
 <span class="feature-icon icon-julia"></span>
 ```
 
-##### Built on Julia
+##### [Built on Julia](#built-on-julia)
 
 :::
-
-Built on the work of people who specialise in each piece, rather than as a walled garden. Inference comes from Turing.jl, dynamics from SciML, and automatic differentiation from Mooncake and Enzyme.
-
 :::
 
 ::: {.feature-item}
@@ -99,12 +83,9 @@ Built on the work of people who specialise in each piece, rather than as a walle
 <span class="feature-icon icon-approaches"></span>
 ```
 
-##### Multiple approaches
+##### [Multiple approaches](approaches/index.qmd)
 
 :::
-
-Aims to support more than one way of composing infectious disease models, kept interoperable. See the [approaches](approaches/index.qmd) we are exploring.
-
 :::
 
 ::: {.feature-item}
@@ -114,66 +95,11 @@ Aims to support more than one way of composing infectious disease models, kept i
 <span class="feature-icon icon-llm"></span>
 ```
 
-##### LLM-assisted model building
+##### [LLM-assisted model building](https://epiaware.org/skills/dev/)
 
 :::
-
-Named, composable parts give large language models a clear vocabulary to assemble and adapt models from, lowering the barrier to a first analysis.
-
 :::
 
-:::
-
-::: {.code-example-column}
-::: {.code-window .box}
-::: {.code-window-header}
-::: {.code-window-dots}
-
-```{=html}
-<span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-```
-
-::: 
-
-::: {.code-window-title}
-
-```{=html}
-<span>composed_delays.jl</span>
-```
-
-:::
-
-:::
-
-```{.julia .code-overflow-scroll}
-using ComposedDistributions, Distributions
-
-# BDBV-inspired delay tree: parallel pathways
-# with sequential, resolve, and compete nested together
-tree = @uncertain compose((
-    clinical = sequential(
-        :onset_admit => Gamma(Normal(1.2, 0.2), 3.0),
-        :admit_resolve => resolve(
-            :death => (Gamma(2.0, 3.5), 0.3),
-            :discharge => (Gamma(1.0, 8.0), 0.7))),
-    surveillance = sequential(
-        :onset_notif => Gamma(0.7, 20.0),
-        :notif_compete => compete(
-            :confirmed => Gamma(2.0, 1.0),
-            :lost => Gamma(5.0, 0.5))),
-))
-
-# Inspect tree, params, and default priors
-event_tree(tree)
-params_table(tree)
-priors = param_priors(tree)
-
-# Draw a synthetic case, or evaluate a real one's likelihood
-case = rand(tree)
-logpdf(tree, case)
-```
-
-:::
 :::
 
 :::
@@ -195,28 +121,15 @@ logpdf(tree, case)
 
 
 <!-- Core Packages Section -->
-:::: {.section-header .section-start-space}
+::: {.section-header .section-start-space}
 
 ::: {#core-packages-header-content}
 
 ### Core Packages
-<p>The EpiAware ecosystem is built on a foundation of powerful, composable packages.</p>
+Browse all [packages](packages/index.qmd), or see how they fit together in the [package network](packages/network.qmd).
 
 :::
 
-```{=html}
-<a href="packages/index.qmd" class="button desktop-only-button">Explore Ecosystem &rarr;</a>
-```
-
-::::
-
-::: {#core-packages}
-:::
-
-::: {.mobile-only-button-container}
-```{=html}
-<a href="packages/index.qmd" class="button btn">Explore Ecosystem &rarr;</a>
-```
 :::
 <!-- Core Packages Section Ends Here -->
 
@@ -261,23 +174,15 @@ logpdf(tree, case)
 
 :::
 
-::: {.feature-grid .foundations .section-end-space}
-::: {.feature-card}
-### [SciML](https://sciml.ai)
-Differential equations, sensitivity analysis, and scientific machine learning.
-:::
-::: {.feature-card}
-### [Turing.jl](https://turinglang.org)
-Probabilistic programming and Bayesian inference.
-:::
-::: {.feature-card}
-### [Distributions.jl](https://github.com/JuliaStats/Distributions.jl)
-The shared vocabulary of probability distributions our packages extend.
-:::
-:::
+::: {.julia-values .section-end-space}
+- Packages from different authors combine without glue, through multiple dispatch, so we extend Distributions.jl and others rather than fork them.
+- One language from prototype to production: fast code without rewriting it in C.
+- Gradients work across the whole stack, from our code into the packages we build on.
+- Open source and community-run, with shared conventions ([ColPrac](https://github.com/SciML/ColPrac)) and a culture of contributing upstream.
 
-::: {.text-center .section-end-space}
-New to Julia? Start with the [Using Julia](using-julia.qmd) guide.
+We build on [SciML](https://sciml.ai), [Turing.jl](https://turinglang.org) and [Distributions.jl](https://github.com/JuliaStats/Distributions.jl).
+New to Julia?
+Start with the [Using Julia](using-julia.qmd) guide.
 :::
 
 <!-- Background Section -->
