@@ -344,7 +344,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .cr-map .cr-e.cr-dash {
   stroke: currentColor; stroke-opacity: 0.5; stroke-dasharray: 5 4;
 }
-.cr-map .cr-e.cr-plan { stroke-dasharray: 6 4; }
 .cr-map .cr-ah { fill: var(--epi-primary); }
 .cr-map .cr-ah.cr-muted { fill: currentColor; fill-opacity: 0.5; }
 
@@ -1037,3 +1036,48 @@ body.quarto-dark .light-only { display: none; }
 }
 .pkg-network-legend .legend-edge.weak::before { border-top-style: dashed; }
 .pkg-network-legend .legend-edge.upward::before { border-top-color: var(--net-up); }
+
+/* Approaches page ---------------------------------------------------------- */
+/* What we want: a compact two-column grid of bold titles with a short note. */
+.wants-grid ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 2rem;
+}
+.wants-grid li strong { display: block; }
+.wants-grid li { font-size: 0.95rem; line-height: 1.4; opacity: 0.95; }
+@media (max-width: 640px) {
+  .wants-grid ul { grid-template-columns: 1fr; }
+}
+/* Approach cards: a small motif, one line and a Read link. */
+.approach-cards .feature-card { display: flex; flex-direction: column; }
+.approach-cards .feature-card > p:last-child { margin-top: auto; margin-bottom: 0; font-weight: 600; }
+.approach-motif {
+  width: 64px;
+  height: 40px;
+  margin-bottom: 0.5rem;
+  fill: none;
+  stroke: var(--approach-motif);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* How the approaches combine, as one line of boxes and arrows. */
+.approach-flow p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.approach-flow .flow-node {
+  border: 1px solid var(--bs-border-color, #e6ebf0);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font-weight: 600;
+}
+.approach-flow .flow-arrow { opacity: 0.75; }
+.approach-flow .flow-arrow::after { content: " →"; }
