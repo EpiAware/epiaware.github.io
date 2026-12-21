@@ -87,3 +87,11 @@ $border-radius: 0.6rem;
 
 // Approaches page card motifs (rules in styles.css).
 .approach-cards { --approach-motif: #4fc9c0; }
+
+// Home page "swap a part" animation (rules in styles.css).
+.swap-a-part {
+  --sap-ink: #e2e8f0;
+  --sap-past: #4fc9c0;
+  --sap-future: #fb7185;
+  --sap-grid: #26303b;
+}
