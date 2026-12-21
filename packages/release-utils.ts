@@ -70,7 +70,8 @@ export const registryName = (
 // Impact stats --------------------------------------------------------------
 
 // Accounts that open issues or pull requests automatically. GitHub marks
-// most bots with type "Bot", but not all of them.
+// most bots with type "Bot", but not all of them, so logins ending in
+// "-bot" (such as sbfnk-bot) also count as automation.
 const NOT_PEOPLE = new Set([
   "claude",
   "copilot",
@@ -86,7 +87,8 @@ export const isPerson = (
   user: { login?: string; type?: string } | null | undefined,
 ): boolean => {
   const login = user?.login?.toLowerCase();
-  if (!login || user?.type === "Bot" || login.endsWith("[bot]")) return false;
+  if (!login || user?.type === "Bot") return false;
+  if (login.endsWith("[bot]") || login.endsWith("-bot")) return false;
   return !NOT_PEOPLE.has(login);
 };
 

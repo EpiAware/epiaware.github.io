@@ -70,12 +70,6 @@ $border-radius: 0.6rem;
   background-color: #fbfcfd !important;
 }
 
-.package-card {
-  border: 1px solid #e6ebf0;
-  background: #fbfcfd;
-}
-.package-card .panel-title { color: #1b2430; }
-
 .feature-card { border: 1px solid #e6ebf0; background: #fbfcfd; }
 .feature-card .value-icon { color: $primary; }
 
@@ -91,3 +85,6 @@ $border-radius: 0.6rem;
   --net-card-border: #e2e8f0;
   --net-node-under: #ffffff;
 }
+
+// Approaches page card motifs (rules in styles.css).
+.approach-cards { --approach-motif: #0f7c8f; }

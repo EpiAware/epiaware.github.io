@@ -5,7 +5,7 @@ meta-site for a composable Julia ecosystem for infectious disease modelling.
 
 The site is the ecosystem's shared front door: an inventory of every package
 linking out to its own documentation, the approaches that tie them together,
-and org-level material (using Julia, FAQ, contributing, developer, funding,
+and org-level material (using Julia, FAQ, contributing, developer links, funding,
 getting involved) alongside a gallery and team page.
 
 ## Build
@@ -26,8 +26,7 @@ Pushes to `main` deploy it to GitHub Pages.
 Add an entry to `packages/packages.yml` with the package name, repository,
 documentation URL, category (`modelling`, `distributions`, or
 `infrastructure`) and a one-sentence description, then open a pull request.
-Set `core: true` and a short `summary` to show it on the homepage too.
-The packages page and the homepage cards are both rendered from this file.
+The packages page is rendered from this file.
 
 Status, latest release, logo and release feed are filled in at build time by
 `packages/fetch-releases.ts`, a Quarto pre-render script.

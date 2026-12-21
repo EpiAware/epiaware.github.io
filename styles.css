@@ -28,7 +28,7 @@
 }
 
 .navbar-title { font-weight: 700; letter-spacing: 0.2px; }
-.navbar-brand img { height: 30px; }
+.navbar-brand img { height: 36px; }
 
 /* Headings a touch tighter for a cleaner, modern feel. */
 h1, h2, h3 { letter-spacing: -0.02em; }
@@ -226,36 +226,32 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   margin: 1rem 0 2rem;
 }
 
-/* Core packages grid (Turing-inspired) ----------------------------------- */
-.core-packages-grid {
+/* Home page: the feature list as linked headings only, so it scans fast. */
+.feature-headings .feature-text-column {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  justify-content: center;
-  padding-left: 1rem;
-  padding-right: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
 }
-/* As above: a long package name must not widen its column. */
-.core-packages-grid > * {
-  min-width: 0;
+.feature-headings .feature-item-header { margin-bottom: 0; }
+/* Linked headings look like the others, with a faint underline as the cue. */
+.feature-headings .feature-item h5 a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(127, 140, 155, 0.45);
+  text-underline-offset: 0.25em;
 }
-.package-card {
-  text-align: left;
-  border-radius: 12px;
-  padding: 1.5rem;
+.feature-headings .feature-item h5 a:hover { text-decoration-color: currentColor; }
+@media (max-width: 820px) {
+  .feature-headings .feature-text-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.package-card p {
-  margin-bottom: 0%;
-  font-size: 0.92rem;
-  line-height: 1.5;
+@media (max-width: 540px) {
+  .feature-headings .feature-text-column { grid-template-columns: 1fr; }
 }
-.package-card .panel-title {
-  font-weight: 600;
-  font-size: 1.1rem;
-  margin-bottom: 0.5rem;
-  display: block;
-  overflow-wrap: anywhere;
-}
+
+/* Home page: Julia values as a short list. */
+.julia-values ul { padding-left: 1.2rem; margin-bottom: 1rem; }
+.julia-values li { margin-bottom: 0.35rem; }
 
 /* Desktop-only / mobile-only button visibility --------------------------- */
 .desktop-only-button { display: inline-flex; }
@@ -264,17 +260,12 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 @media (max-width: 820px) {
   .side-space { padding-left: 1.5rem; padding-right: 1.5rem; }
   .what-is-turing-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-  .core-packages-grid { grid-template-columns: repeat(2, 1fr); }
   .desktop-only-button { display: none; }
   .mobile-only-button-container {
     display: flex;
     justify-content: center;
     margin-top: 1rem;
   }
-}
-
-@media (max-width: 540px) {
-  .core-packages-grid { grid-template-columns: 1fr; }
 }
 
 /* "See all →" style links */
@@ -344,7 +335,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .cr-map .cr-e.cr-dash {
   stroke: currentColor; stroke-opacity: 0.5; stroke-dasharray: 5 4;
 }
-.cr-map .cr-e.cr-plan { stroke-dasharray: 6 4; }
 .cr-map .cr-ah { fill: var(--epi-primary); }
 .cr-map .cr-ah.cr-muted { fill: currentColor; fill-opacity: 0.5; }
 
@@ -509,8 +499,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   display: inline-block;
 }
 .package-release,
-.package-checked,
-.package-card-meta {
+.package-checked {
   opacity: 0.8;
 }
 .built-on-by {
@@ -532,31 +521,11 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   margin-top: 0.75rem;
   font-size: 0.85rem;
 }
-.package-card {
-  display: flex;
-  flex-direction: column;
-}
-.package-card h5 { margin-top: 0; }
 /* Package logos with a dark-background variant ship both images. Quarto
    marks the body quarto-dark in dark mode; until then the light one shows.
    Only hide here, so each image keeps its own display value. */
 body:not(.quarto-dark) .dark-only { display: none; }
 body.quarto-dark .light-only { display: none; }
-.package-card-logo {
-  width: 3.2rem;
-  height: 2.4rem;
-  object-fit: contain;
-  margin-bottom: 0.5rem;
-}
-.package-card-meta {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  font-size: 0.82rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
 .filter-empty {
   margin-top: 1rem;
   opacity: 0.7;
@@ -1041,3 +1010,48 @@ body.quarto-dark .light-only { display: none; }
 
 /* Packages page: one compact row of links under the opener. */
 .packages-links p { font-size: 0.92rem; margin-bottom: 1rem; }
+
+/* Approaches page ---------------------------------------------------------- */
+/* What we want: a compact two-column grid of bold titles with a short note. */
+.wants-grid ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 2rem;
+}
+.wants-grid li strong { display: block; }
+.wants-grid li { font-size: 0.95rem; line-height: 1.4; opacity: 0.95; }
+@media (max-width: 640px) {
+  .wants-grid ul { grid-template-columns: 1fr; }
+}
+/* Approach cards: a small motif, one line and a Read link. */
+.approach-cards .feature-card { display: flex; flex-direction: column; }
+.approach-cards .feature-card > p:last-child { margin-top: auto; margin-bottom: 0; font-weight: 600; }
+.approach-motif {
+  width: 64px;
+  height: 40px;
+  margin-bottom: 0.5rem;
+  fill: none;
+  stroke: var(--approach-motif);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* How the approaches combine, as one line of boxes and arrows. */
+.approach-flow p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.approach-flow .flow-node {
+  border: 1px solid var(--bs-border-color, #e6ebf0);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font-weight: 600;
+}
+.approach-flow .flow-arrow { opacity: 0.75; }
+.approach-flow .flow-arrow::after { content: " →"; }

@@ -21,11 +21,9 @@ ecosystem, there is a place for you here.
 
 ## Getting in touch
 
-We are still working out how best to onboard new contributors, so for now the
-simplest route is to email or post on the forum, and we will point you in the
-right direction. Contact
-[Sam Abbott](https://www.lshtm.ac.uk/aboutus/people/abbott.sam) at LSHTM, or
-open an issue on the [relevant repository](https://github.com/EpiAware).
+How to join, and how membership and trust work, is set out in our [governance](https://github.com/EpiAware/.github/blob/main/GOVERNANCE.md).
+New packages and larger pieces of work start as [project proposals](https://github.com/EpiAware/ProjectProposals).
+To get in touch, post on the forum, email [Sam Abbott](https://www.lshtm.ac.uk/aboutus/people/abbott.sam) at LSHTM, or open an issue on the [relevant repository](https://github.com/EpiAware).
 
 If you would like to build a substantial piece of the ecosystem, take a look at
 the [project proposals](https://github.com/EpiAware/ProjectProposals) for ideas.

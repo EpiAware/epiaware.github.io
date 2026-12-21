@@ -1,11 +1,14 @@
 # Generates the EpiAware org logos in assets/img/.
 #
 # The mark is a hexagon holding a small composable DAG that feeds an ensemble
-# of trajectories. Two logos share it:
+# of trajectories. Three logos use it:
 #
-# - logo.svg: the mark alone, for the navbar and favicon.
+# - logo.svg: the mark alone.
 # - epiaware-ecosystem.svg: the mark with the "EpiAware ecosystem" wordmark,
 #   for the home page hero and the org profile.
+# - logo-small.svg: the same DAG and trajectories redrawn for 16 to 48 px,
+#   for the navbar and favicon. It drops the hexagon and has larger nodes
+#   and thicker lines, so it stays visible at that size.
 #
 # Every logo also has a -dark version for dark backgrounds. All EpiAware
 # logos share one grey palette, and the dark version is the same SVG with
@@ -58,12 +61,30 @@ const WORDMARK = String(chomp("""
       <text x="200" y="365" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#8090a6" text-anchor="middle" letter-spacing="6">ECOSYSTEM</text>
     """))
 
+const SMALL = String(chomp("""
+      <g fill="none" stroke="#8090a6" stroke-width="1.8" stroke-linecap="round">
+        <path d="M 6.2,9.4 L 4.3,13.6"/>
+        <path d="M 8.8,9.4 L 10.7,13.6"/>
+        <path d="M 4.3,18.4 L 6.2,22.6"/>
+        <path d="M 10.7,18.4 L 8.8,22.6"/>
+      </g>
+      <circle cx="7.5" cy="7" r="2.9" fill="#8b5cf6"/>
+      <circle cx="3.4" cy="16" r="2.9" fill="#0ea5e9"/>
+      <circle cx="11.6" cy="16" r="2.9" fill="#10b981"/>
+      <circle cx="7.5" cy="25" r="2.9" fill="#f43f5e"/>
+      <g fill="none" stroke-width="2.2" stroke-linecap="round">
+        <path d="M 16,25 C 19,25 21,8 25,8 C 28,8 29.5,14 30.5,17" stroke="#8b5cf6" opacity="0.55"/>
+        <path d="M 16,26.5 C 19,26.5 21,11 25,11 C 28,11 29.5,17 30.5,20" stroke="#0ea5e9" opacity="0.65"/>
+        <path d="M 16,23.5 C 19,23.5 21,14 25,14 C 28,14 29.5,19 30.5,22" stroke="#f43f5e" opacity="0.8"/>
+      </g>
+    """))
+
 const OUT = joinpath(@__DIR__, "..", "img")
 
-function svg(height::Int, label::String, body::String)
+function svg(viewbox::String, label::String, body::String)
     return string(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 ",
-        height, "\" role=\"img\" aria-label=\"", label, "\">\n",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"", viewbox,
+        "\" role=\"img\" aria-label=\"", label, "\">\n",
         "  <title>", label, "</title>\n",
         body, "\n",
         "</svg>\n"
@@ -74,9 +95,11 @@ end
 dark(s::String) = replace(s, GREY_SWAPS...)
 
 const LOGOS = (
-    "logo" => svg(420, "EpiAware", MARK),
+    "logo" => svg("0 0 400 420", "EpiAware", MARK),
     "epiaware-ecosystem" => svg(
-        440, "EpiAware ecosystem logo", string(MARK, "\n\n", WORDMARK))
+        "0 0 400 440", "EpiAware ecosystem logo",
+        string(MARK, "\n\n", WORDMARK)),
+    "logo-small" => svg("0 0 32 32", "EpiAware", SMALL)
 )
 
 for (name, light) in LOGOS
