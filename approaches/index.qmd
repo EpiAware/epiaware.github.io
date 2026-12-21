@@ -1,73 +1,84 @@
 ---
 title: "Approaches"
-description: "Why we think composition is worth the effort, what we want from it, and the routes we are exploring."
+description: "What we want from composing infectious disease models, and the routes we are exploring."
 toc: false
 page-layout: full
 ---
 
 We are trying more than one way to compose infectious disease models, and keeping them interoperable.
-This page sets out why we think composition is worth the effort, what we want from any approach to it, and the routes we are exploring so far.
 
 ## Why we need this
 
-Building a model to inform a decision is rarely one step.
-You write down what you think is going on, simulate from it, fit it to data, criticise the result, change your mind, and go round again.
-That is far easier when a model is a single object that can be taken apart and put back together than when it is a chain of separate fits handing summaries along.
-
-Passing results from one model to the next loses information.
-Each model hands on a summary rather than the underlying evidence, and inherits the assumptions made before it, so by the time an answer reaches a decision nobody can check what that cost.
-
-Fitting everything together at once avoids that and keeps the statistics honest.
-The trouble is that a model built that way is usually built for one problem, by one team, and cannot be taken apart afterwards, so the next outbreak means starting again.
-
-Composition is our attempt to keep the single joint fit while still being able to swap a part out.
-We set out the [full argument](/news/posts/hello-epiaware.qmd) in our announcement post.
+The case for composition is in [our launch post](/news/posts/hello-epiaware.qmd), which opens with the same argument.
 
 ## What we want from any approach
 
-Whatever shape composition takes, we want the same things from it.
 This is our first cut, and we would like to be told where it is wrong.
 
-- **Carry uncertainty the whole way through.** From the processes you cannot see to the data you can, fitting everything together rather than in stages.
-- **Combine in a principled way.** Where things genuinely must be fitted in stages, combine them properly rather than by passing point estimates along.
-- **Keep the parts separate.** Transmission, the priors that drive it, and observation should be separate things, so different people can own them.
-- **Let models nest inside models.** Adding a data source or a process should not mean rewriting the model.
-- **Support more than one kind of model.** These come as renewal processes, compartmental models, agent-based models, and more.
-- **Make stratification close to free.** Age, place, or risk group should not mean a rewrite and a lot of bookkeeping.
-- **Let a component carry its own priors.** Domain knowledge should travel with the component that encodes it.
-- **Allow incremental adoption.** Nobody should have to abandon a working model to try this.
-- **Stay useful on its own.** A component should earn its keep even outside the wider system.
-- **Use standard interfaces.** Parts written independently should still fit together and still propagate uncertainty correctly.
-- **Specify once, then simulate and fit.** The generative story and the fit should not be able to drift apart.
-- **Be quick to change and easy to inspect.** A decision is usually waiting.
+::: {.wants-grid}
+- **Carry uncertainty the whole way through**
+  From hidden processes to observed data.
+- **Combine in a principled way**
+  No point estimates passed between stages.
+- **Keep the parts separate**
+  Transmission, priors and observation, each with its own owner.
+- **Let models nest inside models**
+  Add a data source or process without a rewrite.
+- **Support more than one kind of model**
+  Renewal, compartmental, agent-based and more.
+- **Make stratification close to free**
+  Age, place or risk group without the bookkeeping.
+- **Let a component carry its own priors**
+  Domain knowledge travels with the part that encodes it.
+- **Allow incremental adoption**
+  Keep a working model while you try this.
+- **Stay useful on its own**
+  Each part earns its keep outside the wider system.
+- **Use standard interfaces**
+  Parts written apart still fit together.
+- **Specify once, then simulate and fit**
+  The generative story and the fit cannot drift apart.
+- **Be quick to change and easy to inspect**
+  A decision is usually waiting.
+:::
 
 ## The approaches
 
-We are not sure yet which of these will work best, so we are trying more than one and keeping them interoperable.
-They are designed to work together and to combine in a single analysis.
-
-::: {.feature-grid}
+::: {.feature-grid .approach-cards}
 ::: {.feature-card}
+```{=html}
+<svg class="approach-motif" viewBox="0 0 64 40" aria-hidden="true"><circle cx="8" cy="20" r="4"/><circle cx="32" cy="9" r="4"/><circle cx="32" cy="31" r="4"/><circle cx="56" cy="4" r="3.5"/><circle cx="56" cy="16" r="3.5"/><path d="M12 18 L28 10 M12 22 L28 30 M36 8 L52 5 M36 10 L52 15"/></svg>
+```
+
 ### Composed distributions
-Describe what happens to a case over time, from onset through to an outcome, by joining the delays between events into a single distribution.
-That one object can simulate a case or be fitted to observed ones, and it can stand in wherever a delay is needed inside a larger model.
+Join the delays in a case's history into one distribution that can simulate a case or be fitted to observed ones.
 
-[Read the approach &rarr;](composed-distributions.qmd)
+[Read &rarr;](composed-distributions.qmd)
 :::
 ::: {.feature-card}
+```{=html}
+<svg class="approach-motif" viewBox="0 0 64 40" aria-hidden="true"><rect x="6" y="3" width="52" height="9" rx="2"/><rect x="6" y="15.5" width="52" height="9" rx="2"/><rect x="6" y="28" width="52" height="9" rx="2"/></svg>
+```
+
 ### Composable Turing models
-Build a whole model from three interchangeable pieces, one for what drives transmission over time, one for how that produces infections, and one for how infections become the data you actually see.
-Any piece can be swapped for another without rewriting the rest.
+Assemble a model from swappable parts for what drives transmission, how infections arise, and how they become data.
 
-[Read the approach &rarr;](composable-turing-models.qmd)
+[Read &rarr;](composable-turing-models.qmd)
 :::
 ::: {.feature-card}
-### Composable recurrences
-Build renewal processes, autoregressions and reporting delays from two fast, differentiable operators, one that feeds back on its own history and one that does not.
-They carry no epidemiology of their own, and composable Turing models are planned to run on them.
+```{=html}
+<svg class="approach-motif" viewBox="0 0 64 40" aria-hidden="true"><path d="M6 30 L50 30"/><path d="M44 25 L50 30 L44 35"/><path d="M40 30 C40 6, 14 6, 14 26"/><path d="M10 21 L14 27 L18 21"/></svg>
+```
 
-[Read the approach &rarr;](composable-recurrences.qmd)
+### Composable recurrences
+Build renewal processes, autoregressions and reporting delays from two fast, differentiable operators.
+
+[Read &rarr;](composable-recurrences.qmd)
 :::
+:::
+
+::: {.approach-flow}
+[Composed distributions]{.flow-node} [can supply delays to]{.flow-arrow} [Composable Turing models]{.flow-node} [planned to run on]{.flow-arrow} [Composable recurrences]{.flow-node}
 :::
 
 More approaches may join these as the ecosystem grows.

@@ -121,20 +121,28 @@ Both share one internal representation, so the model you build to simulate is th
 
 The approach is built in four layers, each resting on the one before.
 
-- **Leaves** are any Distributions.jl `UnivariateDistribution`, used directly as the per-event delays, including Distributions.jl's own `truncated(...)` and `censored(...)` wrappers — a leaf can be truncated or censored, but wrapping a whole tree the same way errors by design, since the composers read a wrapper's structure to peel through to the free delay underneath.
-- **Composers** wire named leaves into an event tree.
-- **Combination and lowering** join or collapse whole delays with `convolved`, `difference`, and `observed_distribution`.
-- **Parameters and edits** read and reshape an assembled tree with `params_table`, `param_priors`, `uncertain`, `update`, `prune`, `splice`, and `tie`.
+| Layer | What it does |
+|---|---|
+| **Leaves** | Any Distributions.jl `UnivariateDistribution`, used directly as the per-event delays, including `truncated(...)` and `censored(...)`. |
+| **Composers** | Wire named leaves into an event tree. |
+| **Combination and lowering** | Join or collapse whole delays with `convolved`, `difference`, and `observed_distribution`. |
+| **Parameters and edits** | Read and reshape an assembled tree with `params_table`, `param_priors`, `uncertain`, `update`, `prune`, `splice`, and `tie`. |
+
+::: {.callout-note appearance="simple"}
+A leaf can be truncated or censored, but wrapping a whole tree the same way errors by design, since the composers read a wrapper's structure to peel through to the free delay underneath.
+:::
 
 ### Five composers
 
 Five composers cover the ways an event history can branch.
 
-- `sequential` chains steps in series.
-- `parallel` fans branches off one shared origin.
-- `resolve` gives a one-of outcome as a fixed-probability mixture.
-- `compete` gives a one-of outcome as racing hazards.
-- `choose` picks a branch from a field in the data.
+| Composer | Gives |
+|---|---|
+| `sequential` | Steps in series. |
+| `parallel` | Branches off one shared origin. |
+| `resolve` | A one-of outcome as a fixed-probability mixture. |
+| `compete` | A one-of outcome as racing hazards. |
+| `choose` | A branch picked from a field in the data. |
 
 The `compose` front-end lowers a NamedTuple, a Tables.jl table, or a nested matrix onto the same stack, so a tree can be written by hand or built straight from a line list.
 

@@ -158,11 +158,14 @@ Kernels can be computed too.
 Modifiers are structs composed in a tuple.
 They are applied in order after each step and carry their own state.
 They handle what the linear core cannot.
-`Depletion(N)` depletes susceptibles by a hazard, and `Depletion(N, Floor())` by a floored fraction.
-A `Depletion` can hold several named pools through `pools`, with flows between them, as vaccination moves people out of the susceptible pool.
-Its depletion forms, `Hazard`, `Floor` and `Truncate`, are structs too.
-`Transform` applies a function at that point in the tuple, such as `Transform(+, b)` for imports after depletion or `Transform(clamp, lo, hi)` for bounds.
-`Redistribute` moves cases between strata and `Allocate` rescales groups of strata to given totals.
+
+| Modifier | What it does |
+|---|---|
+| `Depletion(N)` | Depletes susceptibles by a hazard; `Depletion(N, Floor())` by a floored fraction. It can hold several named pools through `pools`, with flows between them, as vaccination moves people out of the susceptible pool. Its forms, `Hazard`, `Floor` and `Truncate`, are structs too. |
+| `Transform` | Applies a function at that point in the tuple, such as `Transform(+, b)` for imports after depletion or `Transform(clamp, lo, hi)` for bounds. |
+| `Redistribute` | Moves cases between strata. |
+| `Allocate` | Rescales groups of strata to given totals. |
+
 A new modifier or depletion form is a struct with a pure `step` method, so a modelling package can add its own.
 
 ### Gradient rules and backends
@@ -264,7 +267,7 @@ Moving them onto one set of operators gives one forward kernel and one adjoint t
 
 ## Status
 
-This approach is under development.
+::: {.callout-note appearance="simple" title="Under development"}
 ComposableRecurrences.jl v0.2.0 is the current registered release.
 It needs Julia 1.12 or later, and it also supports Julia 1.13.
 It holds `Recurrence`, `Convolution`, the `TimeVarying`, `PerStratum` and `Pairwise` wrappers, parameters, computed kernels, and the `Depletion`, `Redistribute`, `Allocate` and `Transform` modifiers.
@@ -277,6 +280,7 @@ v0.2.0 renames or removes parts of v0.1.
 `Depletion` takes its starting pools through `pools`, and its heterogeneity exponent through its form, as in `Hazard(α)`.
 The [release notes](https://github.com/EpiAware/ComposableRecurrences.jl/releases/tag/v0.2.0) list every change.
 The port of ComposableTuringIDModels onto the operators follows the release.
+:::
 
 ## Where next
 
