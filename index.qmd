@@ -24,7 +24,7 @@ listing:
 <!-- Header End Here -->
 
 <!-- What is EpiAware Section -->
-::: {.feature-headings .with-explorable .section-start-space .section-end-space}
+::: {.feature-headings .section-start-space .section-end-space}
 
 ::: {.feature-text-column}
 
@@ -102,18 +102,26 @@ listing:
 
 :::
 
-::: {.explorable-column}
+:::
+
+<!-- Swap a part Section -->
+::: {#swap-a-part-section .section-end-space}
+
+### Swap a part {#swap-a-part-heading}
+
+A small outbreak model built from four parts.
+Swap a part and the infections, the reported cases and the matching Julia code change with it.
 
 ```{=html}
-<div id="swap-a-part" class="swap-a-part" role="region" aria-label="Swap a part of a model">
+<div id="swap-a-part" class="swap-a-part" role="region"
+     aria-label="Outbreak model explorer">
   <p>Loading the model explorer…</p>
 </div>
 <script src="assets/js/swap-a-part.js" defer></script>
 ```
 
 :::
-
-:::
+<!-- Swap a part Section Ends Here -->
 
 <!-- What is EpiAware Section Ends Here -->
 

@@ -88,8 +88,12 @@ $border-radius: 0.6rem;
 // Home page "swap a part" explorable (rules in styles.css).
 .swap-a-part {
   --swap-border: #26303b;
-  --swap-bg: #151c24;
+  --swap-bg: #121820;
+  --swap-block: #18202a;
+  --swap-panel: #1b232d;
   --swap-accent: #4fc9c0;
-  --swap-on-accent: #0f141a;
-  --swap-bar: #2b4f57;
+  --swap-flash: rgba(79,201,192,0.22);
+  --sap-inf: #38bdf8;
+  --sap-cas: #fb7185;
+  --sap-dot: #e2e8f0;
 }
