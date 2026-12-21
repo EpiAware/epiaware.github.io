@@ -55,6 +55,11 @@ export const displayDate = (date: string) =>
 export const slug = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// Path of a logo's dark-background variant, next to it with a -dark suffix:
+// docs/src/assets/logo.svg -> docs/src/assets/logo-dark.svg.
+export const darkLogoPath = (path: string) =>
+  path.replace(/(\.[^./]+)?$/, (ext) => `-dark${ext}`);
+
 // Julia General registry package name: explicit `package` override when a
 // repository is not named `<Package>.jl` (for example EpiAware/skills ->
 // EpiAwareSkills), otherwise `name` without a trailing `.jl`.

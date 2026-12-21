@@ -537,6 +537,11 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   flex-direction: column;
 }
 .package-card h5 { margin-top: 0; }
+/* Package logos with a dark-background variant ship both images. Quarto
+   marks the body quarto-dark in dark mode; until then the light one shows.
+   Only hide here, so each image keeps its own display value. */
+body:not(.quarto-dark) .dark-only { display: none; }
+body.quarto-dark .light-only { display: none; }
 .package-card-logo {
   width: 3.2rem;
   height: 2.4rem;

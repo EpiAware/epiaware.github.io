@@ -4,6 +4,7 @@
 // EPIAWARE_REFRESH_PACKAGES=1, and never fails the build (see README.md).
 
 import {
+  darkLogoPath,
   dependentName,
   displayDate,
   esc,
@@ -59,6 +60,8 @@ interface Entry {
   status: ReturnType<typeof statusOf> | null;
   release: Release | null;
   logo: string | null;
+  // Optional dark-background variant; templates fall back to `logo`.
+  logo_dark?: string | null;
   feed: string | null;
   checked: string | null;
   checked_display: string | null;
@@ -219,12 +222,16 @@ async function latestTag(repo: string): Promise<Release | null> {
   );
 }
 
-async function logo(pkg: Package): Promise<string | null> {
-  const path = pkg.logo ?? "docs/src/assets/logo.svg";
+// Copies one logo file from the package repository into logos/, or removes
+// the local copy when the repository no longer has it.
+async function logoFile(
+  pkg: Package,
+  path: string,
+  file: string,
+): Promise<string | null> {
   const res = await get(
     `https://raw.githubusercontent.com/${pkg.repo}/HEAD/${path}`,
   );
-  const file = `logos/${slug(pkg.name)}.svg`;
   if (!res) {
     await Deno.remove(`${DIR}/${file}`).catch(() => {});
     return null;
@@ -232,6 +239,22 @@ async function logo(pkg: Package): Promise<string | null> {
   await Deno.mkdir(`${DIR}/logos`, { recursive: true });
   await Deno.writeTextFile(`${DIR}/${file}`, await res.text());
   return file;
+}
+
+// The package logo and, when the package has one, its dark-background
+// variant (logo-dark.svg next to logo.svg).
+async function logo(
+  pkg: Package,
+): Promise<{ logo: string | null; logo_dark: string | null }> {
+  const path = pkg.logo ?? "docs/src/assets/logo.svg";
+  const stem = `logos/${slug(pkg.name)}`;
+  const light = await logoFile(pkg, path, `${stem}.svg`);
+  if (!light) {
+    await Deno.remove(`${DIR}/${stem}-dark.svg`).catch(() => {});
+    return { logo: null, logo_dark: null };
+  }
+  const dark = await logoFile(pkg, darkLogoPath(path), `${stem}-dark.svg`);
+  return { logo: light, logo_dark: dark };
 }
 
 // RSS ----------------------------------------------------------------------
@@ -631,9 +654,9 @@ async function main() {
         registered,
         status: statusOf(registered),
         release: newest,
-        logo: await logo(pkg).catch((err) => {
+        ...await logo(pkg).catch((err) => {
           console.warn(`  logo for ${pkg.name} kept: ${err.message}`);
-          return base.logo;
+          return { logo: base.logo, logo_dark: base.logo_dark ?? null };
         }),
         feed,
         checked: today(),

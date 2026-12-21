@@ -15,7 +15,7 @@ const data = new Map(items
   const r = info.release;
 %>
   <div class="package-card box">
-    <% if (info.logo) { %><img class="package-card-logo" src="packages/<%= info.logo %>" alt="" loading="lazy"><% } %>
+    <% if (info.logo && info.logo_dark) { %><img class="package-card-logo light-only" src="packages/<%= info.logo %>" alt="" loading="lazy"><img class="package-card-logo dark-only" src="packages/<%= info.logo_dark %>" alt="" loading="lazy"><% } else if (info.logo) { %><img class="package-card-logo" src="packages/<%= info.logo %>" alt="" loading="lazy"><% } %>
     <h5><a class="panel-title" href="<%= pkg.docs %>"><%= pkg.name %> <i class="bi bi-box-arrow-up-right" style="font-size: 0.4em;"></i></a></h5>
     <p><%= pkg.summary ?? pkg.description %></p>
     <div class="package-card-meta">
