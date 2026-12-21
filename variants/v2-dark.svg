@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="EpiAware">
+  <title>EpiAware</title>
+  <desc>Three parts that close into one ring.</desc>
+  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
+  <g fill="none" stroke-linecap="round" stroke-width="30">
+    <path d="M 212.8,128.9 A 92,92 0 0 1 285.3,254.5" stroke="#8b5cf6"/>
+    <path d="M 272.5,276.6 A 92,92 0 0 1 127.5,276.6" stroke="#0ea5e9"/>
+    <path d="M 114.7,254.5 A 92,92 0 0 1 187.2,128.9" stroke="#10b981"/>
+  </g>
+  <circle cx="200" cy="220" r="22" fill="#f43f5e"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="EpiAware">
+  <title>EpiAware</title>
+  <desc>Three parts join into one.</desc>
+  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
+  <g fill="none" stroke-linecap="round" stroke-width="9">
+    <path d="M 128,150 C 190,150 200,220 262,220" stroke="#8b5cf6"/>
+    <path d="M 128,220 H 262" stroke="#0ea5e9"/>
+    <path d="M 128,290 C 190,290 200,220 262,220" stroke="#10b981"/>
+  </g>
+  <g stroke-width="8">
+    <circle cx="112" cy="150" r="18" fill="#8b5cf6" fill-opacity="0.18" stroke="#8b5cf6"/>
+    <circle cx="112" cy="220" r="18" fill="#0ea5e9" fill-opacity="0.18" stroke="#0ea5e9"/>
+    <circle cx="112" cy="290" r="18" fill="#10b981" fill-opacity="0.18" stroke="#10b981"/>
+    <circle cx="288" cy="220" r="28" fill="#f43f5e" fill-opacity="0.18" stroke="#f43f5e"/>
+  </g>
+</svg>
