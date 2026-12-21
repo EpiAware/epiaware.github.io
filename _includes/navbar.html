@@ -16,12 +16,22 @@
      theme-dark.scss $navbar-bg/$navbar-fg) supplies the actual colours
      per light/dark mode; a hardcoded bg-dark forced a dark bar even in
      light mode. -->
+<!-- One navbar logo per colour mode. Quarto marks the body quarto-dark or
+     quarto-light when it applies a mode. The rule lives here, not in a site
+     theme, so the tutorials site gets it with the partial. -->
+<style>
+  body:not(.quarto-dark) .navbar-logo-dark { display: none; }
+  body.quarto-dark .navbar-logo-light { display: none; }
+</style>
 <nav class="navbar navbar-expand-lg navbar-dark"
      style="position: sticky; top: 0; z-index: 1030;">
   <div class="navbar-container container-fluid">
     <div class="navbar-brand-container">
       <a class="navbar-brand" href="https://epiaware.org">
-        <img src="/assets/img/logo.svg" alt="EpiAware" class="navbar-logo">
+        <img src="/assets/img/logo.svg" alt="EpiAware"
+             class="navbar-logo navbar-logo-light">
+        <img src="/assets/img/logo-dark.svg" alt="EpiAware"
+             class="navbar-logo navbar-logo-dark">
         <span class="navbar-title">EpiAware</span>
       </a>
     </div>
