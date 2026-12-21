@@ -89,15 +89,10 @@ $border-radius: 0.6rem;
 // Approaches page card motifs (rules in styles.css).
 .approach-cards { --approach-motif: #0f7c8f; }
 
-// Home page "swap a part" explorable (rules in styles.css).
+// Home page "swap a part" animation (rules in styles.css).
 .swap-a-part {
-  --swap-border: #e2e8f0;
-  --swap-bg: #f6f8fa;
-  --swap-block: #ffffff;
-  --swap-panel: #eef2f5;
-  --swap-accent: #0f7c8f;
-  --swap-flash: rgba(15,124,143,0.18);
-  --sap-inf: #0ea5e9;
-  --sap-cas: #f43f5e;
-  --sap-dot: #334155;
+  --sap-ink: #1f2937;
+  --sap-past: #0f7c8f;
+  --sap-future: #d9465f;
+  --sap-grid: #e2e8f0;
 }

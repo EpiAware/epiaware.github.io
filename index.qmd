@@ -24,7 +24,7 @@ listing:
 <!-- Header End Here -->
 
 <!-- What is EpiAware Section -->
-::: {.feature-headings .section-start-space .section-end-space}
+::: {.feature-headings .with-explorable .section-start-space .section-end-space}
 
 ::: {.feature-text-column}
 
@@ -102,27 +102,27 @@ listing:
 
 :::
 
-:::
-<!-- What is EpiAware Section Ends Here -->
-
-<!-- Swap a part Section -->
-::: {#swap-a-part-section .section-end-space}
-
-### Swap a part {#swap-a-part-heading}
-
-A small outbreak model built from four parts.
-Swap a part and the infections, the reported cases and the matching Julia code change with it.
+::: {.explorable-column}
 
 ```{=html}
-<div id="swap-a-part" class="swap-a-part" role="region"
-     aria-label="Outbreak model explorer">
-  <p>Loading the model explorer…</p>
-</div>
+<figure class="swap-a-part">
+  <canvas id="swap-a-part-canvas" tabindex="0" role="img"
+          aria-label="An animated simulated outbreak. Cases are reported with a delay while sampled nowcast, forecast and reproduction number trajectories update each day. Each pass swaps one part of the model."></canvas>
+  <figcaption>
+    A simulated outbreak as data come in.
+    Points are cases reported so far and lines are sampled trajectories.
+    Each pass swaps one part of the model:
+    <span id="swap-a-part-parts" class="sap-parts"></span>
+  </figcaption>
+</figure>
 <script src="assets/js/swap-a-part.js" defer></script>
 ```
 
 :::
-<!-- Swap a part Section Ends Here -->
+
+:::
+<!-- What is EpiAware Section Ends Here -->
+
 
 
 <!-- Why composable Section -->
