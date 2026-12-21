@@ -278,10 +278,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .sap-block-name {
   float: none;
   width: auto;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   margin: 0 0 0.35rem;
   padding: 0;
   opacity: 0.8;

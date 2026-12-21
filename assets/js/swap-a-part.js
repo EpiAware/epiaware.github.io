@@ -329,9 +329,7 @@
       ["using CensoredDistributions, Distributions", ""],
     ];
     if (m.negbin) {
-      lines.push([
-        "using ComposableTuringIDModels: NegativeBinomialMeanClust", "obs",
-      ]);
+      lines.push(["using ReparameterisedDistributions", "obs"]);
     }
     lines.push(
       ["", ""],
@@ -368,15 +366,22 @@
       if (!m.convolved) lines.push([`reporting = ${reporting.julia}`, "obs"]);
       lines.push(
         ["reported = double_interval_censored(reporting; interval = 1)", "obs"],
-        ["expected = expected .* cdf.(reported, T .- (1:T))", "obs"],
+        ["observed = expected .* cdf.(reported, T:-1:1)", "obs"],
       );
     }
-    lines.push([
-      m.negbin
-        ? `cases = rand.(NegativeBinomialMeanClust.(expected, ${CLUSTER}))`
-        : "cases = rand.(Poisson.(expected))",
-      "obs",
-    ]);
+    const mean = state.truncation ? "observed" : "expected";
+    if (m.negbin) {
+      lines.push(
+        [
+          "nb(μ) = reparameterise(NegativeBinomial; mean = μ, " +
+          `overdispersion = ${CLUSTER})`,
+          "obs",
+        ],
+        [`cases = rand.(nb.(${mean}))`, "obs"],
+      );
+    } else {
+      lines.push([`cases = rand.(Poisson.(${mean}))`, "obs"]);
+    }
     return lines;
   }
 
