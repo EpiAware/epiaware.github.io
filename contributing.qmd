@@ -9,42 +9,21 @@ ecosystem development, you are welcome here — whether you contribute code,
 documentation, examples, or ideas. If you are not sure where to start, see
 [Get involved](get-involved.qmd).
 
-## Onboarding
+## How changes are agreed
 
-We want to build proper onboarding for new contributors — shared infrastructure,
-documented standards, and a clear process — but we are not there yet. For now the
-best first step is simply to reach out: post on the
-[epinowcast forum](https://community.epinowcast.org/) or open an issue, and we
-will help you find a good place to start.
+- [Governance](https://github.com/EpiAware/.github/blob/main/GOVERNANCE.md) sets out how packages and people join EpiAware and how trust works.
+- Every change is agreed with the package's maintainers on an issue first, and a maintainer marks it with the `agreed` label.
+- Pull requests from outside a package's maintainers are checked automatically.
+  One without an agreed issue, or with the AI use section left blank, is closed with an explanation.
+- New packages and skills are proposed in [ProjectProposals](https://github.com/EpiAware/ProjectProposals).
+
+The [organisation contributing guide](https://github.com/EpiAware/.github/blob/main/CONTRIBUTING.md) and its [use of AI tools](https://github.com/EpiAware/.github/blob/main/CONTRIBUTING.md#use-of-ai-tools) section hold the full policy.
 
 ## Before you start
 
 - Read the [Using Julia](using-julia.qmd) guide to set up your environment.
-- Read the target package's own developer documentation — conventions can vary
-  slightly between packages.
-- Read the [organisation contributing guide](https://github.com/EpiAware/.github/blob/main/CONTRIBUTING.md), including its [use of AI tools](https://github.com/EpiAware/.github/blob/main/CONTRIBUTING.md#use-of-ai-tools) section.
-- Agree the change with a maintainer on an issue before you open a pull request.
-
-## Project structure
-
-Most packages use multiple environments, each with its own `Project.toml`: the
-main package, `test`, `docs`, and often `benchmark`. Activate the one you need
-before working in it.
-
-## Development workflow
-
-Packages that use [Task](https://taskfile.dev/) expose common commands:
-
-```bash
-task --list        # see available tasks
-task setup         # set up the development environment
-task test-fast     # run tests, skipping slow quality checks
-task docs          # build the documentation locally
-task precommit     # run formatting and checks before committing
-```
-
-Without Task, the equivalents are plain `Pkg` and Julia commands — for example
-`julia --project=test test/runtests.jl` to run the tests.
+- Read the target package's own developer documentation, as conventions can vary slightly between packages.
+- Packages share one kit, [EpiAwarePackageTools](https://epiawarepackagetools.epiaware.org/dev/), and its [developer guide](https://epiawarepackagetools.epiaware.org/dev/developer/index) covers getting the code, running the tests, formatting and building the docs.
 
 ## Style
 
