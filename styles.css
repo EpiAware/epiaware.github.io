@@ -819,9 +819,10 @@ body.quarto-dark .light-only { display: none; }
 }
 .sw-name {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .sw-stats {
   margin: -0.3rem 0 0;

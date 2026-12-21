@@ -21,8 +21,7 @@ include-in-header:
     <link rel="alternate" type="application/rss+xml" title="EpiAware package releases" href="releases.xml">
 ---
 
-Each package does one thing and combines with the others.
-Most extend [Distributions.jl](https://github.com/JuliaStats/Distributions.jl), so they share one interface.
+Most packages extend [Distributions.jl](https://github.com/JuliaStats/Distributions.jl), so they share one interface.
 
 ::: {.packages-links}
 [Release feed](releases.xml){.package-feed-link} · [Package network](network.qmd) · [Built on EpiAware](#built-on-epiaware) · [Showcase a package](https://github.com/EpiAware/epiaware.github.io/issues/new?template=showcase-package.yml) · [Propose a package](https://github.com/EpiAware/epiaware.github.io/issues/new?template=bring-package.yml)
