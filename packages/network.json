@@ -204,7 +204,7 @@
       "group": "models",
       "repo": "EpiAware/ComposableTimeSeries.jl",
       "docs": "https://github.com/EpiAware/ComposableTimeSeries.jl",
-      "description": "Composable time series models built on ComposableRecurrences.",
+      "description": "Combine autoregressive, moving average, trend and seasonal blocks into time series models such as ARIMA.",
       "ideas": [],
       "planned": false
     },

@@ -123,9 +123,6 @@ packages:
     layer: models
     tier: experimental
     group: models
-    repo: EpiAware/ComposableTimeSeries.jl
-    docs: https://github.com/EpiAware/ComposableTimeSeries.jl
-    description: Composable time series models built on ComposableRecurrences.
   - name: Planned model package (#8)
     layer: models
     tier: experimental
