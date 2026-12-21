@@ -117,6 +117,13 @@ Deno.test("isPerson leaves out bots and automation accounts", () => {
   assert.equal(isPerson(null), false);
 });
 
+Deno.test("isPerson treats logins ending in -bot as automation", () => {
+  assert.equal(isPerson({ login: "sbfnk-bot", type: "User" }), false);
+  assert.equal(isPerson({ login: "Some-Bot", type: "User" }), false);
+  assert.equal(isPerson({ login: "sbfnk", type: "User" }), true);
+  assert.equal(isPerson({ login: "robotics", type: "User" }), true);
+});
+
 Deno.test("installRow counts successful requests from people only", () => {
   const cols = requestColumns(
     '"package_uuid","status","client_type","request_addrs","date"',
@@ -214,6 +221,7 @@ Deno.test("people keeps contributors who are not bots", () => {
       { login: "seabbs", type: "User" },
       { login: "dependabot[bot]", type: "Bot" },
       { login: "seabbs-bot", type: "User" },
+      { login: "sbfnk-bot", type: "User" },
       { login: "SamuelBrand1", type: "User" },
     ]),
     ["seabbs", "SamuelBrand1"],
