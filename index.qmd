@@ -24,7 +24,7 @@ listing:
 <!-- Header End Here -->
 
 <!-- What is EpiAware Section -->
-::: {.feature-headings .section-start-space .section-end-space}
+::: {.feature-headings .with-explorable .section-start-space .section-end-space}
 
 ::: {.feature-text-column}
 
@@ -102,7 +102,19 @@ listing:
 
 :::
 
+::: {.explorable-column}
+
+```{=html}
+<div id="swap-a-part" class="swap-a-part" role="region" aria-label="Swap a part of a model">
+  <p>Loading the model explorer…</p>
+</div>
+<script src="assets/js/swap-a-part.js" defer></script>
+```
+
 :::
+
+:::
+
 <!-- What is EpiAware Section Ends Here -->
 
 

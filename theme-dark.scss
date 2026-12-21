@@ -84,3 +84,12 @@ $border-radius: 0.6rem;
   --net-card-border: #26303b;
   --net-node-under: #0f141a;
 }
+
+// Home page "swap a part" explorable (rules in styles.css).
+.swap-a-part {
+  --swap-border: #26303b;
+  --swap-bg: #151c24;
+  --swap-accent: #4fc9c0;
+  --swap-on-accent: #0f141a;
+  --swap-bar: #2b4f57;
+}

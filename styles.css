@@ -249,6 +249,68 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .feature-headings .feature-text-column { grid-template-columns: 1fr; }
 }
 
+/* Home page: feature headings beside the "swap a part" explorable. */
+.feature-headings.with-explorable {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  gap: 3rem;
+  align-items: center;
+}
+.feature-headings.with-explorable .feature-text-column {
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+@media (max-width: 820px) {
+  .feature-headings.with-explorable { grid-template-columns: 1fr; gap: 2rem; }
+  .feature-headings.with-explorable .feature-text-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .feature-headings.with-explorable .feature-text-column { grid-template-columns: 1fr; }
+}
+.swap-a-part {
+  border: 1px solid var(--swap-border);
+  background: var(--swap-bg);
+  border-radius: 12px;
+  padding: 1rem 1.1rem 0.6rem;
+}
+.swap-slots { display: grid; gap: 0.5rem; margin-bottom: 0.6rem; }
+.swap-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.swap-slot-name {
+  width: 7.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.swap-chip {
+  border: 1px solid var(--swap-border);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.swap-chip:hover { border-color: var(--swap-accent); }
+.swap-chip[aria-pressed="true"] {
+  background: var(--swap-accent);
+  border-color: var(--swap-accent);
+  color: var(--swap-on-accent);
+}
+.swap-chip:focus-visible { outline: 3px solid var(--swap-accent); outline-offset: 2px; }
+.swap-chart { display: block; width: 100%; height: auto; }
+.swap-bars rect { fill: var(--swap-bar); }
+.swap-line { fill: none; stroke: var(--swap-accent); stroke-width: 2.2; }
+.swap-grid line { stroke: var(--swap-border); }
+.swap-axis { fill: currentColor; opacity: 0.6; font-size: 11px; }
+.swap-caption { font-size: 0.85rem; opacity: 0.8; margin: 0.4rem 0 0.3rem; }
+@media (max-width: 540px) {
+  .swap-slot-name { width: 100%; }
+}
+
 /* Home page: Julia values as a short list. */
 .julia-values ul { padding-left: 1.2rem; margin-bottom: 1rem; }
 .julia-values li { margin-bottom: 0.35rem; }
