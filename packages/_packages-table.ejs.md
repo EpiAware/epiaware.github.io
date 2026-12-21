@@ -65,6 +65,11 @@ const mentionsUrl = (pkg) => {
   return `https://github.com/search?q=${encodeURIComponent(q)}&type=code`;
 };
 const infoOf = (pkg) => data.get(pkg.name) ?? {};
+// Package names wrap only between words of a CamelCase name, as in
+// ComposableTuring<wbr>IDModels.jl, never mid-word.
+const nameBreaks = (name) => name
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/([a-z])(?=[A-Z])/g, "$1<wbr>");
 const tiles = [
   { key: "stars", label: "GitHub stars", tip: `${tips.stars}, summed across the packages shown` },
   { key: "installs", label: "Julia installs", tip: `${tips.installs}, summed across the packages shown` },
@@ -201,7 +206,7 @@ const groups = statusOrder
 </div>
 <% } %>
 <% if (showTiles || series.length) { %>
-<p class="impact-note">Totals and charts are for the packages shown, so they follow the filters. Hover over a number for what it counts.<% if (stats.updated) { %> Updated <time datetime="<%= stats.updated %>"><%= stats.updated_display %></time>.<% } %></p>
+<% if (stats.updated) { %><p class="impact-note">Updated <time datetime="<%= stats.updated %>"><%= stats.updated_display %></time>.</p><% } %>
 <% } %>
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages" data-filter-param="q">
@@ -274,7 +279,7 @@ const groups = statusOrder
 <% } else { %>
     <span class="pkg-logo blank" aria-hidden="true"><%= pkg.name.charAt(0).toUpperCase() %></span>
 <% } %>
-    <h4 class="sw-name"><%= pkg.name %></h4>
+    <h4 class="sw-name"><%= nameBreaks(pkg.name) %></h4>
 <% if (tileStats(info).length) { %>
     <p class="sw-stats"><%= tileStats(info).map((t) => `<span>${t}</span>`).join("") %></p>
 <% } %>

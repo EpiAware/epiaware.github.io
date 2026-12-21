@@ -788,9 +788,10 @@ body.quarto-dark .light-only { display: none; }
 }
 .sw-name {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .sw-stats {
   margin: -0.3rem 0 0;
@@ -1006,6 +1007,9 @@ body.quarto-dark .light-only { display: none; }
 }
 .pkg-network-legend .legend-edge.weak::before { border-top-style: dashed; }
 .pkg-network-legend .legend-edge.upward::before { border-top-color: var(--net-up); }
+
+/* Packages page: one compact row of links under the opener. */
+.packages-links p { font-size: 0.92rem; margin-bottom: 1rem; }
 
 /* Approaches page ---------------------------------------------------------- */
 /* What we want: a compact two-column grid of bold titles with a short note. */
