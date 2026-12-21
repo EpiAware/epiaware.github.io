@@ -1,6 +1,6 @@
 ---
 title: "Composable recurrences"
-description: "Build renewal processes, autoregressions and reporting delays from two fast, differentiable operators that compose."
+description: "Build renewal processes, autoregressions and reporting delays from two differentiable operators that compose."
 toc: true
 toc-location: left
 page-layout: full
@@ -32,7 +32,7 @@ page-layout: full
 <span class="feature-icon icon-uncertainty"></span>
 ```
 
-##### Built for fast reverse-mode gradients
+##### Built for reverse-mode gradients
 
 :::
 
@@ -116,7 +116,8 @@ Each step reads a window of past values, weights it by a kernel, and produces th
 This approach builds all of them from two operators rather than one bespoke loop per model.
 
 A `Recurrence` feeds its output back into its own history.
-At each step it convolves the last `L` values with its kernel, mixes strata through a coupling, scales by a gain, adds an input, and passes the result through a tuple of modifiers.
+At each step it convolves the last `L` values with its kernel and mixes strata through a coupling.
+It then scales by a gain, adds an input, and passes the result through a tuple of modifiers.
 An operator is built from structs, and those structs compose.
 A renewal process is a `Recurrence` with the generation interval as kernel and `R_t` as gain.
 A random walk is a `Recurrence([1.0])` with the noise as the added input.
@@ -134,7 +135,8 @@ Every kernel is written lag first, the way a generation interval or AR coefficie
 A `Recurrence` kernel starts at lag 1 and a `Convolution` kernel at lag 0, so nothing is ever reversed by hand.
 Operators are built once, outside the model, and called with the per-day inputs that are usually sampled.
 Chaining is function composition, as in `reports(infections(R; history))`.
-Every time-indexed input is read at absolute time, so a call with `record = Resume()` returns the output with its state and a later call resumes from `state`.
+Every time-indexed input is read at absolute time.
+So a call with `record = Resume()` returns the output with its state, and a later call resumes from `state`.
 `record = Pressure()` adds the weighted sum of each step before the gain, and `record = Trace()` adds what each modifier recorded.
 
 ### Strata, time variation and coupling
@@ -187,13 +189,10 @@ Reactant compiles calls on traced arrays.
 
 ### How it fits with the other approaches
 
-The operators are a foundation for the other approaches.
-[Composable Turing models](composable-turing-models.qmd) will build its models on them.
-Its renewal, delay and latent process steps become calls to `Recurrence` and `Convolution`, with the priors and observation models staying in the Turing layer.
-The [composed distributions](composed-distributions.qmd) stack will use them inside its packages.
-ComposedDistributions can run a renewal across a distribution tree, taking each step's kernel from the tree ([#82](https://github.com/EpiAware/ComposedDistributions.jl/issues/82)).
-CensoredDistributions already supplies kernels to them through an optional extension, which turns a continuous delay distribution into the masses on each lag.
-It may also build on the operators in the same way.
+The operators are meant as a base for the other approaches.
+Today, only CensoredDistributions connects to them.
+It supplies kernels through an optional extension, which turns a continuous delay distribution into the mass on each lag.
+[Composable Turing models](composable-turing-models.qmd) and the [composed distributions](composed-distributions.qmd) packages run their own renewal and delay loops.
 The operators need none of these packages, so they can also be used in other models.
 
 ## Package map
@@ -268,18 +267,13 @@ Moving them onto one set of operators gives one forward kernel and one adjoint t
 ## Status
 
 ::: {.callout-note appearance="simple" title="Under development"}
-ComposableRecurrences.jl v0.2.0 is the current registered release.
+ComposableRecurrences.jl is registered, on a 0.x version while the API settles.
 It needs Julia 1.12 or later, and it also supports Julia 1.13.
 It holds `Recurrence`, `Convolution`, the `TimeVarying`, `PerStratum` and `Pairwise` wrappers, parameters, computed kernels, and the `Depletion`, `Redistribute`, `Allocate` and `Transform` modifiers.
 It also holds the Mooncake and Enzyme rules, the executors, and an FFT method for long convolution kernels.
 The test suite differentiates the operators with ForwardDiff, ReverseDiff, Mooncake, Enzyme and Reactant.
-Use-case tests check them against copies of the ComposableTuringIDModels and other model steps they will replace.
-
-v0.2.0 renames or removes parts of v0.1.
-`Add` and `Clamp` become `Transform`, `with_state` becomes `record = Resume()`, and `seeded` becomes `include_history = true`.
-`Depletion` takes its starting pools through `pools`, and its heterogeneity exponent through its form, as in `Hazard(α)`.
-The [release notes](https://github.com/EpiAware/ComposableRecurrences.jl/releases/tag/v0.2.0) list every change.
-The port of ComposableTuringIDModels onto the operators follows the release.
+Use-case tests check them against copies of model steps from ComposableTuringIDModels and other packages.
+The [release notes](https://github.com/EpiAware/ComposableRecurrences.jl/releases) list the changes in each release.
 :::
 
 ## Where next

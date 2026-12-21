@@ -71,14 +71,15 @@ Assemble a model from swappable parts for what drives transmission, how infectio
 ```
 
 ### Composable recurrences
-Build renewal processes, autoregressions and reporting delays from two fast, differentiable operators.
+Build renewal processes, autoregressions and reporting delays from two differentiable operators.
 
 [Read &rarr;](composable-recurrences.qmd)
 :::
 :::
 
 ::: {.approach-flow}
-[Composed distributions]{.flow-node} [can supply delays to]{.flow-arrow} [Composable Turing models]{.flow-node} [planned to run on]{.flow-arrow} [Composable recurrences]{.flow-node}
+[Composed distributions]{.flow-node} [can supply delays to]{.flow-arrow} [Composable Turing models]{.flow-node}
 :::
 
-More approaches may join these as the ecosystem grows.
+Composable recurrences provides operators the other two can build on, though neither uses them yet.
+All three packages are registered, on 0.x versions while their APIs settle.
