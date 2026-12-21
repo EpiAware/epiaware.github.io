@@ -49,11 +49,22 @@ The publish workflow also runs daily, so new releases appear without a commit.
 
 The pure helpers in `packages/release-utils.ts` have tests, which CI runs with `deno test packages/`.
 
+### Package network
+
+`packages/network.qmd` draws how the packages depend on each other.
+Each package's layer and support tier live in `packages/ecosystem.yml`; edit that file, not the page.
+`packages/fetch-network.ts`, a second pre-render script, reads each package's `Project.toml` for the edges, from its main branch as that is what users install, and writes `packages/network.json`.
+It follows the same refresh rules as the release data above and keeps the last known edges when a `Project.toml` cannot be read.
+A mistake in `ecosystem.yml`, such as an unknown layer or tier, fails the build.
+Packages in `packages.yml` that `ecosystem.yml` does not place are listed under the graph as not yet placed.
+Packages in `packages/built-on.yml` join the downstream layer, and an R package there uses its `builds-on` and `works-with` lists.
+
 ## Structure
 
 - `index.qmd` — home
 - `packages/` — the ecosystem inventory: `packages.yml` (package details),
-  `index.qmd` (the filterable table) and the release data, logos and feeds
+  `index.qmd` (the filterable table) and the release data, logos and feeds,
+  plus `ecosystem.yml` and `network.qmd` (the package network)
 - `approaches/` — the modelling approaches (composed distributions, composable
   Turing models, composable recurrences) and their shared overview
 - `tutorials/index.qmd` — a filterable listing of runnable tutorials, each

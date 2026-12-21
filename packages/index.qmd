@@ -35,6 +35,7 @@ Follow new releases with the [feed for all packages](releases.xml){.package-feed
 Want a package listed here?
 [Ask us to showcase it](https://github.com/EpiAware/epiaware.github.io/issues/new?template=showcase-package.yml), or [propose bringing it into EpiAware](https://github.com/EpiAware/epiaware.github.io/issues/new?template=bring-package.yml).
 Packages that use EpiAware are listed under [Built on EpiAware](#built-on-epiaware).
+See how the packages depend on each other in the [package network](network.qmd).
 
 Filter by category, status, contributor, or the year a package started or was last updated.
 The totals, and the charts of stars and releases over time, add up the packages shown.

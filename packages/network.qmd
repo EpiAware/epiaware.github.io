@@ -1,0 +1,19 @@
+---
+title: "Package network"
+description: "How the EpiAware packages depend on each other, by layer and support tier."
+toc: false
+page-layout: full
+---
+
+Each box is a package, and each arrow points to a package it depends on, with the lowest layer at the bottom.
+Select a package, or tab to it, to see what it is for and how it connects.
+
+```{=html}
+<div id="pkg-network" class="pkg-network" data-src="network.json">
+  <p>Loading the package network…</p>
+</div>
+<script src="network.js" defer></script>
+```
+
+Arrows come from each package's `Project.toml` on its main branch, which is what users install, read when the site is built.
+Layers and tiers come from [`packages/ecosystem.yml`](https://github.com/EpiAware/epiaware.github.io/blob/main/packages/ecosystem.yml), following the proposal [How we organise the ecosystem](https://github.com/EpiAware/ProjectProposals/issues/10).
