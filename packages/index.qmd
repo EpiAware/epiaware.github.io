@@ -22,24 +22,11 @@ include-in-header:
 ---
 
 Each package does one thing and combines with the others.
-Most extend Julia's [Distributions.jl](https://github.com/JuliaStats/Distributions.jl), so they share a common interface and compose cleanly.
-Hover over, tab to or tap a package for its description, metrics, latest release and links.
+Most extend [Distributions.jl](https://github.com/JuliaStats/Distributions.jl), so they share one interface.
 
-Status reflects where a package sits in its release cycle rather than a judgement of quality.
-[experimental]{.status-pill .status-experimental} is usable but not yet a registered release, so expect the API to change.
-[maturing]{.status-pill .status-maturing} is registered and installable, on a `0.x` line while the API settles.
-[stable]{.status-pill .status-stable} is a `1.0`+ release with a committed, semantically versioned API, and nothing is there yet.
-Status and releases are read from GitHub and the General registry each time the site is built.
-
-Follow new releases with the [feed for all packages](releases.xml){.package-feed-link}, or the RSS link on any package.
-Want a package listed here?
-[Ask us to showcase it](https://github.com/EpiAware/epiaware.github.io/issues/new?template=showcase-package.yml), or [propose bringing it into EpiAware](https://github.com/EpiAware/epiaware.github.io/issues/new?template=bring-package.yml).
-Packages that use EpiAware are listed under [Built on EpiAware](#built-on-epiaware).
-See how the packages depend on each other in the [package network](network.qmd).
-
-Filter by category, status, contributor, or the year a package started or was last updated.
-The totals, and the charts of stars and releases over time, add up the packages shown.
-Hover over a number to see what it counts.
+::: {.packages-links}
+[Release feed](releases.xml){.package-feed-link} · [Package network](network.qmd) · [Built on EpiAware](#built-on-epiaware) · [Showcase a package](https://github.com/EpiAware/epiaware.github.io/issues/new?template=showcase-package.yml) · [Propose a package](https://github.com/EpiAware/epiaware.github.io/issues/new?template=bring-package.yml)
+:::
 
 ::: {#packages-table}
 :::

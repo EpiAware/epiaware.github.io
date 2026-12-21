@@ -201,7 +201,7 @@ const groups = statusOrder
 </div>
 <% } %>
 <% if (showTiles || series.length) { %>
-<p class="impact-note">Totals and charts are for the packages shown, so they follow the filters. Hover over a number for what it counts.<% if (stats.updated) { %> Updated <time datetime="<%= stats.updated %>"><%= stats.updated_display %></time>.<% } %></p>
+<% if (stats.updated) { %><p class="impact-note">Updated <time datetime="<%= stats.updated %>"><%= stats.updated_display %></time>.</p><% } %>
 <% } %>
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages" data-filter-param="q">
