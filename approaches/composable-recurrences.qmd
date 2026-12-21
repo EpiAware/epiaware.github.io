@@ -198,24 +198,20 @@ The operators need none of these packages, so they can also be used in other mod
 ## Package map
 
 Arrows point from a package to the packages that use it.
-The dashed grey arrows are a test and documentation dependency and an optional extension, and they are the only links in place today.
-The dashed teal arrows are planned and not yet implemented.
+Both links are optional: a test and documentation dependency, and an extension.
 
 ```{=html}
 <figure class="cr-map" role="img" aria-labelledby="cr-map-title">
-<svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg">
-  <title id="cr-map-title">ComposableRecurrences and the EpiAware packages planned to build on it</title>
+<svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg">
+  <title id="cr-map-title">ComposableRecurrences and the EpiAware packages linked to it</title>
   <defs>
-    <marker id="cr-map-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="cr-ah" d="M0,0 L10,5 L0,10 z"/></marker>
     <marker id="cr-map-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="cr-ah cr-muted" d="M0,0 L10,5 L0,10 z"/></marker>
   </defs>
-  <!-- bands -->
   <rect class="cr-band" x="12" y="14" width="936" height="130" rx="8"/>
   <text class="cr-band-t" x="24" y="32">FOUNDATION · TOOLING</text>
-  <rect class="cr-band" x="12" y="236" width="936" height="150" rx="8"/>
-  <text class="cr-band-t" x="24" y="254">PLANNED USES</text>
+  <rect class="cr-band" x="12" y="166" width="936" height="120" rx="8"/>
+  <text class="cr-band-t" x="24" y="184">OPTIONAL EXTENSION</text>
 
-  <!-- foundation -->
   <rect class="cr-node cr-focus" x="300" y="42" width="360" height="88" rx="6"/>
   <text x="316" y="68" font-size="15" font-weight="700">ComposableRecurrences</text>
   <text class="cr-sub" x="316" y="88">Recurrence · Convolution · TimeVarying · PerStratum · Pairwise</text>
@@ -228,41 +224,18 @@ The dashed teal arrows are planned and not yet implemented.
   <text class="cr-sub" x="50" y="104">AD test harness</text>
   <text class="cr-sub" x="50" y="120">tests and docs only</text>
 
-  <!-- planned uses -->
-  <rect class="cr-node" x="36" y="270" width="280" height="96" rx="6"/>
-  <text x="50" y="294" font-size="14" font-weight="600">ComposableTuringIDModels</text>
-  <text class="cr-sub" x="50" y="314">models built on the operators</text>
-  <text class="cr-sub" x="50" y="330">renewal, delay and latent process steps</text>
-  <text class="cr-sub" x="50" y="346">runs its own loops today</text>
+  <rect class="cr-node" x="644" y="196" width="280" height="72" rx="6"/>
+  <text x="658" y="220" font-size="14" font-weight="600">CensoredDistributions</text>
+  <text class="cr-sub" x="658" y="240">delay distributions as kernels</text>
+  <text class="cr-sub" x="658" y="256">through an optional extension</text>
 
-  <rect class="cr-node" x="340" y="270" width="280" height="96" rx="6"/>
-  <text x="354" y="294" font-size="14" font-weight="600">ComposedDistributions</text>
-  <text class="cr-sub" x="354" y="314">renewal across a distribution tree</text>
-  <text class="cr-sub" x="354" y="330">per-step kernels from the tree</text>
-  <text class="cr-sub" x="354" y="346">ComposedDistributions.jl#82</text>
-
-  <rect class="cr-node" x="644" y="270" width="280" height="96" rx="6"/>
-  <text x="658" y="294" font-size="14" font-weight="600">CensoredDistributions</text>
-  <text class="cr-sub" x="658" y="314">delay distributions as kernels</text>
-  <text class="cr-sub" x="658" y="330">through an optional extension</text>
-  <text class="cr-sub" x="658" y="346">may build on the operators</text>
-
-  <!-- edges -->
   <path class="cr-e cr-dash" d="M238,86 L298,86" marker-end="url(#cr-map-am)"/>
   <text class="cr-lbl" x="242" y="76">tests, docs</text>
-  <path class="cr-e cr-plan" d="M420,132 L200,268" marker-end="url(#cr-map-a)"/>
-  <path class="cr-e cr-plan" d="M480,132 L480,268" marker-end="url(#cr-map-a)"/>
-  <path class="cr-e cr-plan" d="M540,132 L760,268" marker-end="url(#cr-map-a)"/>
-  <text class="cr-lbl" x="490" y="196">planned</text>
-  <path class="cr-e cr-dash" d="M860,268 L662,110" marker-end="url(#cr-map-am)"/>
-  <text class="cr-lbl" x="790" y="176">extension</text>
+  <path class="cr-e cr-dash" d="M760,194 L640,132" marker-end="url(#cr-map-am)"/>
+  <text class="cr-lbl" x="716" y="158">extension</text>
 </svg>
 </figure>
 ```
-
-None of the three packages depends on ComposableRecurrences yet.
-Today each runs its own renewal and delay loops.
-Moving them onto one set of operators gives one forward kernel and one adjoint to maintain and test.
 
 ## Status
 

@@ -344,7 +344,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .cr-map .cr-e.cr-dash {
   stroke: currentColor; stroke-opacity: 0.5; stroke-dasharray: 5 4;
 }
-.cr-map .cr-e.cr-plan { stroke-dasharray: 6 4; }
 .cr-map .cr-ah { fill: var(--epi-primary); }
 .cr-map .cr-ah.cr-muted { fill: currentColor; fill-opacity: 0.5; }
 
