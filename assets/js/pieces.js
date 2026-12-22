@@ -72,7 +72,7 @@
   const rough = walk(0.9);
   const logR = daily((t) =>
     0.2 * Math.sin(turn * t) + 0.6 * Math.sin(2 * turn * t + 1.1) +
-    0.1 * Math.sin(3 * turn * t + 2) + 0.03 * rough[t]);
+    0.1 * Math.sin(3 * turn * t + 2) + 0.02 * rough[t]);
   // Infections, after centring the reproduction number so that they repeat.
   const infected = daily(() => 1);
   for (let pass = 0; pass < 60; pass++) {
@@ -90,7 +90,7 @@
   const WEEK = [1.08, 1.07, 1.03, 1.02, 1.04, 0.9, 0.84];
   const counts = daily((t) =>
     delay.reduce((c, w, k) => c + w * infected[day(t - k)], 0) *
-    WEEK[t % 7] * (1 + 0.05 * normal()));
+    WEEK[t % 7] * Math.exp(0.11 * normal()));
   // Share of a day's cases reported `age` days later.
   const reportedShare = (age) => 1 - Math.exp(-(age + 0.3) / 3);
 
@@ -98,9 +98,13 @@
   const SAMPLES = 12;
   const AHEAD = 12; // days shown past the last report
   const LEAD = 44; // days run before the first day shown
-  const PLAIN = 0.15; // log reproduction number before it varies
+  const PLAIN = 0.12; // log reproduction number before it varies
   const plainGrowth = PLAIN / GENERATION.mean;
-  const walks = Array.from({ length: SAMPLES }, () => walk(0.94));
+  // Extremes are drawn in, so that every line stays inside its level.
+  const mild = (z) => z.map((v) => 1.35 * Math.tanh(v / 1.35));
+  const walks = Array.from({ length: SAMPLES }, () => mild(walk(0.94)));
+  // How far each sample's past infections sit from the middle.
+  const offsets = Array.from({ length: SAMPLES }, () => mild(walk(0.97)));
 
   let view = 84; // days shown
   // Strength of each piece, from 0 (absent) to 1 (joined), as a function of
@@ -114,17 +118,18 @@
     const n = LEAD + view + 2;
     const R = new Float64Array(n), I = new Float64Array(n);
     const C = new Float64Array(n);
-    const plain = (u) => 0.1 * Math.exp(plainGrowth * u);
+    const plain = (u) => 0.12 * Math.exp(plainGrowth * u);
     for (let i = 0; i < n; i++) {
       const t = from + i - LEAD, u = i - LEAD - past;
       const varies = strength.walk(u, 0), below = strength.walk(u, 1);
-      const unsure = 0.045 + 0.1 * strength.reporting(u) *
+      const unsure = 0.05 + 0.065 * strength.reporting(u) *
         smooth((u - view + AHEAD + 16) / 26);
       const z = s < 0 ? 0 : walks[s][day(t)] * unsure;
-      R[i] = PLAIN + varies * (logR[day(t)] + 1.3 * z - PLAIN);
+      R[i] = PLAIN + varies * (logR[day(t)] + 1.6 * z - PLAIN);
+      const offset = s < 0 ? 1 : Math.exp(0.14 * offsets[s][day(t)]);
       if (i < LEAD - 12) {
         // The past, already settled.
-        I[i] = plain(u) ** (1 - below) * infected[day(t)] ** below;
+        I[i] = plain(u) ** (1 - below) * infected[day(t)] ** below * offset;
       } else {
         let f = 0;
         for (let k = 0; k < generation.length; k++) {
@@ -134,10 +139,11 @@
         I[i] = f * Math.exp(
           PLAIN + below * (logR[day(t)] + settle * z - PLAIN),
         );
-        // Older reports are complete, so they hold the samples together.
+        // Older reports are complete, so they hold the samples to a steady
+        // spread around the middle.
         if (middle) {
           const held = 0.16 * smooth((view - AHEAD - 6 - u) / 12);
-          I[i] *= (middle[1][i] / I[i]) ** held;
+          I[i] *= (middle[1][i] * offset / I[i]) ** held;
         }
       }
       if (i >= delay.length) {
@@ -248,9 +254,9 @@
   }
 
   const LEVELS = [
-    { name: "Reproduction number", low: 0.3, high: 2.5 },
-    { name: "Infections", low: 0, high: 1.45 },
-    { name: "Reported cases", low: 0, high: 1.25 },
+    { name: "Reproduction number", low: 0.3, high: 2.35 },
+    { name: "Infections", low: 0, high: 1.72 },
+    { name: "Reported cases", low: 0, high: 1.52 },
   ];
 
   function draw({ joined, linked, scroll }) {
@@ -312,6 +318,18 @@
       }
       ctx.restore();
     });
+
+    // Today, the last day with reports.
+    const today = x(LEAD + past + view - AHEAD);
+    ctx.beginPath();
+    ctx.moveTo(today, 20);
+    ctx.lineTo(today, height - space / 3);
+    ctx.setLineDash([1, 4]);
+    stroke(ink, 0.4, 1);
+    ctx.setLineDash([]);
+    ctx.textAlign = "center";
+    label("today", today, 13, 0.8);
+    ctx.textAlign = "left";
 
     // Each piece, and the line that carries it to its level.
     const rowGap = (height - 10) / PIECES.length;
