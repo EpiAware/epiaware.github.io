@@ -26,7 +26,7 @@ listing:
 <!-- Animation Section -->
 ```{=html}
 <div class="pieces section-start-space">
-  <canvas id="pieces-canvas" role="img" aria-label="An animated outbreak built from simple model pieces. A generation time, a changing reproduction number, a delay, reporting and linked places join one at a time, and the simulated outbreak grows from one smooth curve into many linked, uncertain ones."></canvas>
+  <canvas id="pieces-canvas" role="img" aria-label="An animated outbreak model built from simple pieces. A generation time, a random walk, a delay, a day of week effect and reporting join one at a time. Each changes one level of the model, the reproduction number, infections or reported cases, until sampled lines follow the reported cases and spread out where recent reports are incomplete."></canvas>
 </div>
 <script src="assets/js/pieces.js" defer></script>
 ```
