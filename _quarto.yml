@@ -14,6 +14,7 @@ project:
     - packages/stats.yml
     - packages/feeds/*.xml
     - packages/logos/*.svg
+    - assets/js/*.js
 
 website:
   title: "EpiAware"

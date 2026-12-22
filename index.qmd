@@ -23,6 +23,15 @@ listing:
 :::
 <!-- Header End Here -->
 
+<!-- Animation Section -->
+```{=html}
+<div class="pieces section-start-space">
+  <canvas id="pieces-canvas" role="img" aria-label="An animated outbreak built from simple model pieces. A generation time, a changing reproduction number, a delay, reporting and linked places join one at a time, and the simulated outbreak grows from one smooth curve into many linked, uncertain ones."></canvas>
+</div>
+<script src="assets/js/pieces.js" defer></script>
+```
+<!-- Animation Section Ends Here -->
+
 <!-- What is EpiAware Section -->
 ::: {.feature-headings .section-start-space .section-end-space}
 
