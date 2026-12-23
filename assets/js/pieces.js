@@ -54,7 +54,8 @@
   const GENERATION = { mean: 6, shape: 4 };
   const DELAY = { mean: 7, shape: 3 };
   const generation = gammaMasses(GENERATION, 16);
-  const delay = gammaMasses(DELAY, 22);
+  const DELAY_DAYS = 22;
+  const delay = gammaMasses(DELAY, DELAY_DAYS);
 
   // Noise that changes slowly from day to day and repeats with the outbreak.
   const walk = (keep) => {
@@ -99,7 +100,9 @@
   const AHEAD = 12; // days shown past the last report
   const LEAD = 44; // days run before the first day shown
   const PLAIN = 0.12; // log reproduction number before it varies
-  const plainGrowth = PLAIN / GENERATION.mean;
+  const PLAIN_START = 0.12; // infections at the left edge before then
+  const plain = (u) =>
+    PLAIN_START * Math.exp((PLAIN / GENERATION.mean) * u);
   // Extremes are drawn in, so that every line stays inside its level.
   const mild = (z) => z.map((v) => 1.35 * Math.tanh(v / 1.35));
   const walks = Array.from({ length: SAMPLES }, () => mild(walk(0.94)));
@@ -118,7 +121,6 @@
     const n = LEAD + view + 2;
     const R = new Float64Array(n), I = new Float64Array(n);
     const C = new Float64Array(n);
-    const plain = (u) => 0.12 * Math.exp(plainGrowth * u);
     for (let i = 0; i < n; i++) {
       const t = from + i - LEAD, u = i - LEAD - past;
       const varies = strength.walk(u, 0), below = strength.walk(u, 1);
@@ -232,7 +234,9 @@
     } else if (key === "generation" || key === "delay") {
       const dist = key === "delay" ? DELAY : GENERATION;
       const peak = gammaShape(dist.mean * (1 - 1 / dist.shape), dist);
-      line(60, (u) => base - (0.95 * h * gammaShape(u * 22, dist)) / peak);
+      // Both delays share an axis, so their shapes can be compared.
+      line(60, (u) =>
+        base - (0.95 * h * gammaShape(u * DELAY_DAYS, dist)) / peak);
     } else if (key === "week") {
       ctx.beginPath();
       WEEK.forEach((v, k) => {
@@ -253,6 +257,7 @@
     }
   }
 
+  const LINK_STEPS = 40; // segments in the line from a piece to its level
   const LEVELS = [
     { name: "Reproduction number", low: 0.3, high: 2.35 },
     { name: "Infections", low: 0, high: 1.72 },
@@ -275,8 +280,10 @@
     };
 
     const middle = run(-1, from, past);
-    const samples = walks.map((_, s) => run(s, from, past, middle));
     const spread = joined.walk;
+    const samples = spread > 0
+      ? walks.map((_, s) => run(s, from, past, middle))
+      : [];
 
     LEVELS.forEach(({ name }, level) => {
       label(name, x0 + 2, level * (tall + space) + 13);
@@ -296,11 +303,9 @@
           ctx.lineTo(x(i), y(level, v[i]));
         }
       };
-      if (spread > 0) {
-        for (const sample of samples) {
-          line(sample[level]);
-          stroke(teal, 0.26 * smooth(spread), 1);
-        }
+      for (const sample of samples) {
+        line(sample[level]);
+        stroke(teal, 0.26 * smooth(spread), 1);
       }
       line(middle[level]);
       stroke(teal, 1 - 0.55 * smooth(spread), 1.6 - 0.4 * spread);
@@ -341,11 +346,11 @@
       const a = pw + 10, b = py + ph / 2, bend = (x0 - a) * (small ? 0.8 : 0.5);
       const edge = middle[level];
       const end = y(level, edge[LEAD] + past * (edge[LEAD + 1] - edge[LEAD]));
-      const n = 40 * smooth(linked[key]);
+      const n = LINK_STEPS * smooth(linked[key]);
       if (n <= 0) return;
       ctx.beginPath();
       for (let k = 0; k <= n; k++) {
-        const u = k / 40, v = 1 - u;
+        const u = k / LINK_STEPS, v = 1 - u;
         ctx.lineTo(
           v ** 3 * a + 3 * v * v * u * (a + bend) +
             3 * v * u * u * (x0 - bend) + u ** 3 * x0,
@@ -387,6 +392,7 @@
     if (!visible || still.matches) return;
     // About 30 frames a second is plenty for something this slow.
     if (ms - last > 30) {
+      // The cap covers a hidden tab, which pauses frames without warning.
       now = (now + Math.min(ms - last, 60) / 1000) % CYCLE;
       last = ms;
       render();
@@ -394,7 +400,9 @@
     frame = requestAnimationFrame(tick);
   };
   const start = () => {
-    if (!frame) frame = requestAnimationFrame(tick);
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
   };
 
   const refresh = () => {
