@@ -87,6 +87,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   margin-right: auto;
 }
 
+/* Home page animation (assets/js/pieces.js, which also sets the height). */
+.pieces canvas { display: block; width: 100%; height: 420px; }
+
 /* What is EpiAware Grid (Turing-inspired) -------------------------------- */
 .what-is-turing-grid {
   display: grid;
