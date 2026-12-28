@@ -269,7 +269,7 @@
       "group": "epi",
       "repo": "EpiAware/PolymeraseChainReaction.jl",
       "docs": "https://github.com/EpiAware/PolymeraseChainReaction.jl",
-      "description": "Work out what a PCR measurement says about the concentration in a sample, even when nothing is detected.",
+      "description": "Work out what a measurement by polymerase chain reaction (PCR) says about the concentration in a sample, even when nothing is detected.",
       "ideas": [],
       "planned": false
     },
