@@ -76,6 +76,26 @@
   docs: https://github.com/EpiAware/ReproductionNumber.jl
   category: distributions
   description: Get reproduction numbers from growth rates, incidence and offspring data through one function.
+- name: ReportingDelays.jl
+  repo: EpiAware/ReportingDelays.jl
+  docs: https://github.com/EpiAware/ReportingDelays.jl
+  category: distributions
+  description: Build reporting delays that change with the date, such as fewer reports at weekends, and fit them inside your own model.
+- name: PolymeraseChainReaction.jl
+  repo: EpiAware/PolymeraseChainReaction.jl
+  docs: https://github.com/EpiAware/PolymeraseChainReaction.jl
+  category: distributions
+  description: Work out what a PCR measurement says about the concentration in a sample, even when nothing is detected.
+- name: ComposableFormulas.jl
+  repo: EpiAware/ComposableFormulas.jl
+  docs: https://github.com/EpiAware/ComposableFormulas.jl
+  category: modelling
+  description: Write a formula over a table to make any number in a model depend on age, place and other groups.
+- name: ComposableStructure.jl
+  repo: EpiAware/ComposableStructure.jl
+  docs: https://github.com/EpiAware/ComposableStructure.jl
+  category: modelling
+  description: Build the groups in an infectious disease model, such as age by place, and get who infects whom and how people move between them.
 - name: ScoringRules.jl
   repo: EpiAware/ScoringRules.jl
   docs: https://epiaware.org/ScoringRules.jl/stable/

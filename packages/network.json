@@ -248,6 +248,58 @@
       "planned": false
     },
     {
+      "id": "reportingdelays-jl",
+      "name": "ReportingDelays.jl",
+      "julia": "ReportingDelays",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "epi",
+      "repo": "EpiAware/ReportingDelays.jl",
+      "docs": "https://github.com/EpiAware/ReportingDelays.jl",
+      "description": "Build reporting delays that change with the date, such as fewer reports at weekends, and fit them inside your own model.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "polymerasechainreaction-jl",
+      "name": "PolymeraseChainReaction.jl",
+      "julia": "PolymeraseChainReaction",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "epi",
+      "repo": "EpiAware/PolymeraseChainReaction.jl",
+      "docs": "https://github.com/EpiAware/PolymeraseChainReaction.jl",
+      "description": "Work out what a PCR measurement says about the concentration in a sample, even when nothing is detected.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "composableformulas-jl",
+      "name": "ComposableFormulas.jl",
+      "julia": "ComposableFormulas",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "models",
+      "repo": "EpiAware/ComposableFormulas.jl",
+      "docs": "https://github.com/EpiAware/ComposableFormulas.jl",
+      "description": "Write a formula over a table to make any number in a model depend on age, place and other groups.",
+      "ideas": [],
+      "planned": false
+    },
+    {
+      "id": "composablestructure-jl",
+      "name": "ComposableStructure.jl",
+      "julia": "ComposableStructure",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "models",
+      "repo": "EpiAware/ComposableStructure.jl",
+      "docs": "https://github.com/EpiAware/ComposableStructure.jl",
+      "description": "Build the groups in an infectious disease model, such as age by place, and get who infects whom and how people move between them.",
+      "ideas": [],
+      "planned": false
+    },
+    {
       "id": "forecastbaselines-jl",
       "name": "ForecastBaselines.jl",
       "julia": "ForecastBaselines",
@@ -443,8 +495,38 @@
       "upward": false
     },
     {
+      "from": "composabletimeseries-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "composabletimeseries-jl",
+      "to": "composableformulas-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "composabletimeseries-jl",
+      "to": "distributionsinference-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "generationtime-jl",
+      "to": "composeddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
       "from": "generationtime-jl",
       "to": "convolveddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "generationtime-jl",
+      "to": "modifieddistributions-jl",
       "kind": "dep",
       "upward": false
     },
@@ -485,6 +567,60 @@
       "upward": false
     },
     {
+      "from": "reportingdelays-jl",
+      "to": "censoreddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "reportingdelays-jl",
+      "to": "composablerecurrences-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "reportingdelays-jl",
+      "to": "convolveddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "reportingdelays-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "reportingdelays-jl",
+      "to": "modifieddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "polymerasechainreaction-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "polymerasechainreaction-jl",
+      "to": "reparameteriseddistributions-jl",
+      "kind": "dep",
+      "upward": false
+    },
+    {
+      "from": "composableformulas-jl",
+      "to": "distributionsinference-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "composablestructure-jl",
+      "to": "lowereddistributions-jl",
+      "kind": "weak",
+      "upward": false
+    },
+    {
       "from": "episewer-jl",
       "to": "composableturingidmodels-jl",
       "kind": "dep",
@@ -517,24 +653,12 @@
     {
       "from": "epibranch-jl",
       "to": "censoreddistributions-jl",
-      "kind": "dep",
+      "kind": "weak",
       "upward": false
     },
     {
       "from": "epibranch-jl",
       "to": "convolveddistributions-jl",
-      "kind": "weak",
-      "upward": false
-    },
-    {
-      "from": "nolimits-jl",
-      "to": "censoreddistributions-jl",
-      "kind": "weak",
-      "upward": false
-    },
-    {
-      "from": "distributionhazards-jl",
-      "to": "censoreddistributions-jl",
       "kind": "weak",
       "upward": false
     }

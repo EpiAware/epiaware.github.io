@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="ComposableStructure.jl logo">
+  <title>ComposableStructure.jl logo</title>
+  <desc>Three groups along the top, times two down the side, make a grid of six.</desc>
+  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
+
+  <!-- One part, three groups -->
+  <circle cx="212" cy="112" r="9" fill="#db2777"/>
+  <circle cx="260" cy="112" r="9" fill="#0ea5e9"/>
+  <circle cx="308" cy="112" r="9" fill="#10b981"/>
+
+  <!-- The other part, two groups -->
+  <rect x="122" y="162" width="28" height="28" rx="6" fill="#8b5cf6"/>
+  <rect x="122" y="220" width="28" height="28" rx="6" fill="#8b5cf6" opacity="0.5"/>
+
+  <!-- Times -->
+  <path d="M 128,104 L 144,120 M 144,104 L 128,120" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 176,92 V 272 M 100,138 H 328" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Every pair -->
+  <circle cx="212" cy="176" r="17" fill="#db2777" opacity="1"/>
+  <circle cx="260" cy="176" r="17" fill="#0ea5e9" opacity="1"/>
+  <circle cx="308" cy="176" r="17" fill="#10b981" opacity="1"/>
+  <circle cx="212" cy="234" r="17" fill="#db2777" opacity="0.5"/>
+  <circle cx="260" cy="234" r="17" fill="#0ea5e9" opacity="0.5"/>
+  <circle cx="308" cy="234" r="17" fill="#10b981" opacity="0.5"/>
+
+  <text x="200" y="345" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600" fill="#71809a" text-anchor="middle">Composable</text>
+  <text x="200" y="368" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#8090a6" text-anchor="middle">Structure.jl</text>
+</svg>

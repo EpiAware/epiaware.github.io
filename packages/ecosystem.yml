@@ -136,6 +136,22 @@ packages:
     layer: models
     tier: experimental
     group: epi
+  - name: ReportingDelays.jl
+    layer: models
+    tier: experimental
+    group: epi
+  - name: PolymeraseChainReaction.jl
+    layer: models
+    tier: experimental
+    group: epi
+  - name: ComposableFormulas.jl
+    layer: models
+    tier: experimental
+    group: models
+  - name: ComposableStructure.jl
+    layer: models
+    tier: experimental
+    group: models
 
   # Downstream users. Packages in built-on.yml are added here as one-offs
   # unless listed with another tier.
