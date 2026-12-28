@@ -145,13 +145,13 @@ packages:
     tier: experimental
     group: epi
   - name: ComposableFormulas.jl
-    layer: models
+    layer: building-blocks
     tier: experimental
-    group: models
+    group: compute
   - name: ComposableStructure.jl
-    layer: models
+    layer: building-blocks
     tier: experimental
-    group: models
+    group: compute
 
   # Downstream users. Packages in built-on.yml are added here as one-offs
   # unless listed with another tier.
