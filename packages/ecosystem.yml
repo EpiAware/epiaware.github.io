@@ -144,6 +144,10 @@ packages:
     layer: models
     tier: experimental
     group: epi
+  - name: Wastewater.jl
+    layer: models
+    tier: experimental
+    group: epi
   - name: ComposableFormulas.jl
     layer: building-blocks
     tier: experimental

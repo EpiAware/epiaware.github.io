@@ -86,6 +86,11 @@
   docs: https://github.com/EpiAware/PolymeraseChainReaction.jl
   category: distributions
   description: Work out what a measurement by polymerase chain reaction (PCR) says about the concentration in a sample, even when nothing is detected.
+- name: Wastewater.jl
+  repo: EpiAware/Wastewater.jl
+  docs: https://github.com/EpiAware/Wastewater.jl
+  category: modelling
+  description: Relate the load in a sewer to the number of people infected, allowing for differences between people and for odd samples.
 - name: ComposableFormulas.jl
   repo: EpiAware/ComposableFormulas.jl
   docs: https://github.com/EpiAware/ComposableFormulas.jl

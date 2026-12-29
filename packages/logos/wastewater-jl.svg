@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="Wastewater.jl logo">
+  <title>Wastewater.jl logo</title>
+  <desc>A sewer pipe carrying what people shed, with a sample taken from it.</desc>
+  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
+
+  <!-- Water in the sewer -->
+  <path d="M 92,146 Q 110,131 128,146 T 164,146 T 200,146 T 236,146 T 272,146 T 308,146 V 180 H 92 Z" fill="#0ea5e9" opacity="0.3"/>
+  <path d="M 92,146 Q 110,131 128,146 T 164,146 T 200,146 T 236,146 T 272,146 T 308,146" fill="none" stroke="#0ea5e9" stroke-width="5" stroke-linecap="round"/>
+  <!-- The pipe, with an opening in the bottom -->
+  <g fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round">
+    <path d="M 92,115 H 308"/>
+    <path d="M 92,183 H 174"/>
+    <path d="M 226,183 H 308"/>
+  </g>
+  <!-- What people shed -->
+  <circle cx="112" cy="163" r="10" fill="#db2777"/>
+  <circle cx="156" cy="163" r="10" fill="#8b5cf6"/>
+  <circle cx="200" cy="174" r="10" fill="#db2777"/>
+  <circle cx="244" cy="163" r="10" fill="#10b981"/>
+  <circle cx="288" cy="163" r="10" fill="#db2777"/>
+
+  <!-- The sample -->
+  <path d="M 174,244 H 226 V 268 Q 226,293 200,293 Q 174,293 174,268 Z" fill="#0ea5e9" opacity="0.3"/>
+  <path d="M 164,210 H 236 M 174,210 V 268 Q 174,293 200,293 Q 226,293 226,268 V 210" fill="none" stroke="#0ea5e9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="190" cy="258" r="9" fill="#db2777"/>
+  <circle cx="209" cy="274" r="9" fill="#10b981"/>
+
+  <text x="200" y="335" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#71809a" text-anchor="middle">Wastewater</text>
+  <text x="200" y="360" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#8090a6" text-anchor="middle">.jl</text>
+</svg>

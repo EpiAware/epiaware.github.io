@@ -274,6 +274,19 @@
       "planned": false
     },
     {
+      "id": "wastewater-jl",
+      "name": "Wastewater.jl",
+      "julia": "Wastewater",
+      "layer": "models",
+      "tier": "experimental",
+      "group": "epi",
+      "repo": "EpiAware/Wastewater.jl",
+      "docs": "https://github.com/EpiAware/Wastewater.jl",
+      "description": "Relate the load in a sewer to the number of people infected, allowing for differences between people and for odd samples.",
+      "ideas": [],
+      "planned": false
+    },
+    {
       "id": "composableformulas-jl",
       "name": "ComposableFormulas.jl",
       "julia": "ComposableFormulas",
@@ -609,9 +622,9 @@
       "upward": false
     },
     {
-      "from": "composableformulas-jl",
-      "to": "distributionsinference-jl",
-      "kind": "weak",
+      "from": "wastewater-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
       "upward": false
     },
     {
