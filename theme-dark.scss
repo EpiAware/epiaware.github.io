@@ -16,6 +16,11 @@ $body-color: #d7dee6;
 $link-color:       #4fc9c0;
 $link-hover-color: #82ded6;
 
+// Code: the default grounds are light, unreadable on dark.
+$code-bg:    #1d252f;
+$code-color: #e3b3f0;
+$code-block-bg: #1d252f;
+
 // Minimal navbar: near-black, hairline underneath.
 $navbar-bg: #0f141a;
 $navbar-fg: #d7dee6;
