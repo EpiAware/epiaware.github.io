@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="SummarisedDistributions.jl logo">
+  <title>SummarisedDistributions.jl logo</title>
+  <desc>Published studies as a forest plot: a square and an interval for each study, larger for one with more people, and the law they share below them as a density curve.</desc>
+  <polygon points="200,30 364.5,125 364.5,315 200,410 35.5,315 35.5,125" fill="none" stroke="#71809a" stroke-width="3" stroke-linejoin="round" opacity="0.7"/>
+
+  <!-- What each study reports -->
+  <g stroke="#0ea5e9" stroke-width="5" stroke-linecap="round">
+    <line x1="118" y1="112" x2="232" y2="112"/>
+    <line x1="150" y1="146" x2="214" y2="146"/>
+    <line x1="140" y1="180" x2="282" y2="180"/>
+  </g>
+  <g fill="#0ea5e9">
+    <rect x="165" y="102" width="20" height="20" rx="4"/>
+    <rect x="167" y="131" width="30" height="30" rx="5"/>
+    <rect x="203" y="172" width="16" height="16" rx="3"/>
+  </g>
+
+  <!-- The law they share -->
+  <path d="M100,282 C128,282 136,212 172,212 C212,212 218,276 300,282 Z" fill="#db2777" fill-opacity="0.18" stroke="#db2777" stroke-width="5" stroke-linejoin="round"/>
+
+  <text x="200" y="325" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#71809a" text-anchor="middle">Summarised</text>
+  <text x="200" y="350" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#8090a6" text-anchor="middle">Distributions.jl</text>
+</svg>

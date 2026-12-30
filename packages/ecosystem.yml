@@ -81,6 +81,14 @@ packages:
     group: compute
     ideas:
       - Differentiable, with CPU and GPU kernels as extensions.
+  - name: ComposableFormulas.jl
+    layer: building-blocks
+    tier: experimental
+    group: compute
+  - name: ComposableStructure.jl
+    layer: building-blocks
+    tier: experimental
+    group: compute
   - name: CensoredDistributions.jl
     layer: building-blocks
     tier: supported
@@ -107,6 +115,10 @@ packages:
     group: distributions
     ideas:
       - Links to SciML, Catalyst and JumpProcesses models via extensions.
+  - name: SummarisedDistributions.jl
+    layer: building-blocks
+    tier: experimental
+    group: distributions
   - name: DistributionsInference.jl
     layer: building-blocks
     tier: experimental
@@ -133,6 +145,18 @@ packages:
     tier: experimental
     group: epi
   - name: ReproductionNumber.jl
+    layer: models
+    tier: experimental
+    group: epi
+  - name: ReportingDelays.jl
+    layer: models
+    tier: experimental
+    group: epi
+  - name: PolymeraseChainReaction.jl
+    layer: models
+    tier: experimental
+    group: epi
+  - name: Wastewater.jl
     layer: models
     tier: experimental
     group: epi
