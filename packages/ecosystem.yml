@@ -81,6 +81,14 @@ packages:
     group: compute
     ideas:
       - Differentiable, with CPU and GPU kernels as extensions.
+  - name: ComposableFormulas.jl
+    layer: building-blocks
+    tier: experimental
+    group: compute
+  - name: ComposableStructure.jl
+    layer: building-blocks
+    tier: experimental
+    group: compute
   - name: CensoredDistributions.jl
     layer: building-blocks
     tier: supported
@@ -148,14 +156,6 @@ packages:
     layer: models
     tier: experimental
     group: epi
-  - name: ComposableFormulas.jl
-    layer: building-blocks
-    tier: experimental
-    group: compute
-  - name: ComposableStructure.jl
-    layer: building-blocks
-    tier: experimental
-    group: compute
 
   # Downstream users. Packages in built-on.yml are added here as one-offs
   # unless listed with another tier.

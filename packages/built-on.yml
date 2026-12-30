@@ -45,9 +45,8 @@
   docs: https://epiforecasts.io/EpiBranch.jl/dev/
   language: Julia
   part-of: epiforecasts
-  builds-on:
-    - CensoredDistributions.jl
   works-with:
+    - CensoredDistributions.jl
     - ConvolvedDistributions.jl
   description: Branching process models for infectious disease epidemiology.
 - name: NoLimits.jl
