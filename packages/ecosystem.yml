@@ -115,6 +115,10 @@ packages:
     group: distributions
     ideas:
       - Links to SciML, Catalyst and JumpProcesses models via extensions.
+  - name: SummarisedDistributions.jl
+    layer: building-blocks
+    tier: experimental
+    group: distributions
   - name: DistributionsInference.jl
     layer: building-blocks
     tier: experimental

@@ -61,6 +61,11 @@
   docs: https://lowereddistributions.epiaware.org/dev/
   category: distributions
   description: Turn a distribution or event tree into a phase-type chain or Markov chain for dynamical models.
+- name: SummarisedDistributions.jl
+  repo: EpiAware/SummarisedDistributions.jl
+  docs: https://github.com/EpiAware/SummarisedDistributions.jl
+  category: distributions
+  description: Score the summary statistics that published studies report, so a distribution can be fitted to them.
 - name: DistributionsInference.jl
   repo: EpiAware/DistributionsInference.jl
   docs: https://distributionsinference.epiaware.org/dev/

@@ -168,6 +168,19 @@
       "planned": false
     },
     {
+      "id": "summariseddistributions-jl",
+      "name": "SummarisedDistributions.jl",
+      "julia": "SummarisedDistributions",
+      "layer": "building-blocks",
+      "tier": "experimental",
+      "group": "distributions",
+      "repo": "EpiAware/SummarisedDistributions.jl",
+      "docs": "https://github.com/EpiAware/SummarisedDistributions.jl",
+      "description": "Score the summary statistics that published studies report, so a distribution can be fitted to them.",
+      "ideas": [],
+      "planned": false
+    },
+    {
       "id": "distributionsinference-jl",
       "name": "DistributionsInference.jl",
       "julia": "DistributionsInference",
@@ -673,6 +686,12 @@
       "from": "epibranch-jl",
       "to": "convolveddistributions-jl",
       "kind": "weak",
+      "upward": false
+    },
+    {
+      "from": "summariseddistributions-jl",
+      "to": "epiawareadtools-jl",
+      "kind": "dep",
       "upward": false
     }
   ],
